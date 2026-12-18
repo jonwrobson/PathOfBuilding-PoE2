@@ -544,7 +544,7 @@ function GATabClass:GATab()
 	c.load.enabled = function() return S.status and S.status.bestXml and S.status.bestXml ~= "" end
 	c.load.tooltipText = "Load the current best build into PoB as a new, unsaved build (tree, items, skills, calcs).\n"
 		.. "Your build file on disk is never changed.\n"
-		.. "Note: the GA's DPS includes its runtime patches (e.g. Aftershock), so PoB's sidebar can show less."
+		.. "For average-hit skills (e.g. Sunder) the GA scores sustained DPS; PoB's sidebar shows the average hit."
 	c.auto = new("CheckBoxControl"):CheckBoxControl({ "LEFT", c.load, "RIGHT" }, { 8, 0, 20 }, "Auto-load new champions", function(state) S.autoLoad = state; S.autoPaused = nil end,
 		"Load each new champion into PoB automatically (at most every 15 s).\nPauses instead if the current build has unsaved changes.", S.autoLoad)
 	c.auto.labelRight = true

@@ -16,15 +16,14 @@
 > sustained DPS (hit DPS x attack rate x DPS multipliers, plus impale and DoT), not on
 > PoB's "CombinedDPS", which for those skills is only the average hit.
 >
-> **Runtime patches (`patches/`)** add mechanics PoB doesn't model yet without editing
-> the PoB repo. `bootstrap.lua` loads them. Set `GA_NO_PATCHES=1` to turn them off.
-> - `aftershock.lua`: parses "N% Surpassing chance for (Mace) Slam Skills [you use yourself]
->   to cause an Aftershock", "...cause an additional Aftershock" and "Aftershocks deal N%
->   more damage". Covers Split the Earth, Earthbreaker, mace aftershock passives, the
->   Aftershock I/II supports and items. Slam attacks get a DPS multiplier of
->   `1 + chance/100 x aftershock-more`. This follows the game rules that an aftershock repeats
->   the initial hit in the same area and that Surpassing chance over 100% gives guaranteed
->   extra aftershocks. The PoB GUI doesn't have this patch, so its DPS for these builds is lower.
+> **Mechanics modelled natively.** On this branch, PoB itself models Aftershocks (Surpassing
+> chance, additional Aftershocks, Reverberate, Tremors, Tectonic Slams, Seismic Cry), Sunder's
+> Shockwave and additional Fissures (Config options), Glory, Crushing Blow / heavy stun / maim /
+> Armour Break, armour against crits / projectiles / distant hits, and about 70 more mod lines that
+> PoB did not parse. That code is in ModParser, SkillStatMap, the Calc modules and ConfigOptions,
+> with specs in `spec/System`. So the GA and the PoB GUI give the same numbers.
+> `patches/` is still loaded by `bootstrap.lua` for any future runtime patch (`GA_NO_PATCHES=1`
+> turns them off). It is empty on purpose: the old patches would double-count with the native code.
 >
 > The sections below describe the older heuristic optimizer `optimizer.lua` (`run.ps1`).
 
@@ -61,8 +60,9 @@ build into PoB.
 
 Each run writes to `out/gui/<date_time>/`: `champion.xml` (with `.code.txt` and
 `.summary.txt` at the end), `progress.csv`, `status.lua` and `ga.log`. **Open run folder**
-opens that folder. The DPS shown in the tab includes the GA's runtime patches (`patches/`,
-such as Aftershock), so PoB's own sidebar can show a lower DPS for the same build.
+opens that folder. The tab and PoB's sidebar use the same calculations, so a loaded champion
+shows the same DPS in PoB (sustained DPS for average-hit skills such as Sunder is in the
+summary; PoB's sidebar shows their average hit).
 
 The tab code is in `pob_ui/GATab.lua`. PoB loads it from `<PoB>/ga` or `../ga` through a small
 hook in `src/Modules/Build.lua`. If neither folder exists, PoB runs exactly as before. The tab

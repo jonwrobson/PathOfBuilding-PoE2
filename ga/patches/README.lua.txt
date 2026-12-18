@@ -1,0 +1,4 @@
+-- Runtime patches for mechanics PoB does not model yet go here (*.lua, loaded by bootstrap.lua).
+-- The aftershock, Sunder shockwave and warrior mod patches were ported into PoB itself
+-- (ModParser, SkillStatMap, CalcOffence/CalcDefence, ConfigOptions) and removed from here:
+-- loading them on top of the native code would double-count aftershocks.
