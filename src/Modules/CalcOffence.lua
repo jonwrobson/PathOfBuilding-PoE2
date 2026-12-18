@@ -1429,6 +1429,40 @@ function calcs.offence(env, actor, activeSkill)
 		modDB:NewMod("DPS", "MORE", detonateTwice, "Grenade Activate Twice")
 	end
 
+	-- Additional fissures: "N% chance to create an additional Fissure" caps at 100%, Surpassing Chance can exceed it
+	if activeSkill.skillTypes[SkillType.CreatesFissure] then
+		local chance = m_min(skillModList:Sum("BASE", skillCfg, "AdditionalFissureChance"), 100)
+		local surpassingChance = skillModList:Sum("BASE", skillCfg, "SurpassingAdditionalFissureChance")
+		local count = skillModList:Sum("BASE", skillCfg, "AdditionalFissureCount")
+		local additionalFissures = chance / 100 + surpassingChance / 100 + count
+		if additionalFissures > 0 then
+			output.AdditionalFissures = additionalFissures
+			-- Whether an additional fissure also hits the target is not documented, so it is set in the configuration
+			local hitPercent = m_min(m_max(skillModList:Sum("BASE", skillCfg, "AdditionalFissureHitPercent"), 0), 100)
+			if hitPercent > 0 then
+				output.AdditionalFissureHits = additionalFissures * hitPercent / 100
+				skillModList:NewMod("DPS", "MORE", output.AdditionalFissureHits * 100, "Additional Fissures")
+			end
+			if breakdown then
+				breakdown.AdditionalFissures = { }
+				if chance > 0 then
+					t_insert(breakdown.AdditionalFissures, s_format("%.2f ^8(chance to create an additional fissure)", chance / 100))
+				end
+				if surpassingChance > 0 then
+					t_insert(breakdown.AdditionalFissures, s_format("+ %.2f ^8(surpassing chance to create an additional fissure)", surpassingChance / 100))
+				end
+				if count > 0 then
+					t_insert(breakdown.AdditionalFissures, s_format("+ %g ^8(additional fissures)", count))
+				end
+				t_insert(breakdown.AdditionalFissures, s_format("= %.2f ^8(expected additional fissures per use)", additionalFissures))
+				if output.AdditionalFissureHits then
+					t_insert(breakdown.AdditionalFissures, s_format("x %.2f ^8(portion of additional fissures that hit the target)", hitPercent / 100))
+					t_insert(breakdown.AdditionalFissures, s_format("= %.2f ^8(additional hits per use)", output.AdditionalFissureHits))
+				end
+			end
+		end
+	end
+
 	-- Dual wield DPS multiplier
 	if skillFlags.bothWeaponAttack and skillData.doubleHitsWhenDualWielding then
 		skillModList:NewMod("DPS", "MORE", 100, "Hits with both weapons")

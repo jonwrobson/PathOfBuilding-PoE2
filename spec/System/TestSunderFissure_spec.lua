@@ -79,4 +79,70 @@ describe("TestSunderFissure", function()
 		assert.is_true(skillFlags.area)
 		assert.is_falsy(skillFlags.melee)
 	end)
+
+	it("parses chance to create an additional Fissure", function()
+		equipMace()
+		useSunder()
+		build.configTab.input.customMods = "Skills which create Fissures have a 60% chance to create an additional Fissure\n15% Surpassing Chance to create an additional Fissure"
+		build.configTab:BuildModList()
+		runCallback("OnFrame")
+		local output = build.calcsTab.mainOutput
+		assert.are.near(0.75, output.AdditionalFissures, 0.0001)
+		-- Whether an additional fissure hits the same target is not documented, so by default it adds no damage
+		assert.is_nil(output.AdditionalFissureHits)
+	end)
+
+	it("caps chance to create an additional Fissure at 100% but not Surpassing Chance", function()
+		equipMace()
+		useSunder()
+		build.configTab.input.customMods = "Skills which create Fissures have a 80% chance to create an additional Fissure\nSkills which create Fissures have a 50% chance to create an additional Fissure\n130% Surpassing Chance to create an additional Fissure"
+		build.configTab:BuildModList()
+		runCallback("OnFrame")
+		assert.are.near(1 + 1.3, build.calcsTab.mainOutput.AdditionalFissures, 0.0001)
+	end)
+
+	it("adds the configured portion of additional Fissures as extra hits", function()
+		equipMace()
+		useSunder()
+		runCallback("OnFrame")
+		local baseDPS = build.calcsTab.mainOutput.TotalDPS
+		local baseAverage = build.calcsTab.mainOutput.AverageDamage
+		build.configTab.input.customMods = "Skills which create Fissures have a 60% chance to create an additional Fissure"
+		build.configTab:BuildModList()
+		runCallback("OnFrame")
+		assert.are.near(baseDPS, build.calcsTab.mainOutput.TotalDPS, 0.0001)
+
+		setConfig("additionalFissureHitPercent", 50)
+		local output = build.calcsTab.mainOutput
+		assert.are.near(0.3, output.AdditionalFissureHits, 0.0001)
+		assert.are.near(baseDPS * 1.3, output.TotalDPS, 0.001)
+		-- Average damage is per hit, the extra fissures are extra hits per use
+		assert.are.near(baseAverage, output.AverageDamage, 0.001)
+	end)
+
+	it("only applies additional Fissures to skills which create Fissures", function()
+		equipMace()
+		build.skillsTab:PasteSocketGroup("Boneshatter 20/0  1")
+		build.mainSocketGroup = 1
+		build.configTab.input.customMods = "Skills which create Fissures have a 60% chance to create an additional Fissure"
+		build.configTab.input.additionalFissureHitPercent = 100
+		build.configTab:BuildModList()
+		runCallback("OnFrame")
+		assert.is_nil(build.calcsTab.mainOutput.AdditionalFissures)
+	end)
+
+	it("Upheaval adds an additional Fissure", function()
+		equipMace()
+		build.skillsTab:PasteSocketGroup("Sunder 20/0  1\nUpheaval 1/0  1")
+		build.mainSocketGroup = 1
+		runCallback("OnFrame")
+		assert.are.near(1, build.calcsTab.mainOutput.AdditionalFissures, 0.0001)
+	end)
+
+	it("maps the additional fissure skill stats", function()
+		-- skill_additional_fissure_chance_% is Earthrend and Entangle quality
+		assert.are.equals("AdditionalFissureChance", data.skillStatMap["skill_additional_fissure_chance_%"][1].name)
+		assert.are.equals("SurpassingAdditionalFissureChance", data.skillStatMap["surpassing_chance_%_to_create_an_additional_fissure"][1].name)
+		assert.are.equals("AdditionalFissureCount", data.skillStatMap["base_number_of_additional_fissures"][1].name)
+	end)
 end)

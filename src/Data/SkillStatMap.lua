@@ -2877,6 +2877,16 @@ return function(mod, flag, skill)
 ["slam_aftershock_chance_%"] = {
 	mod("AftershockChance", "BASE", nil)
 },
+-- Fissure
+["skill_additional_fissure_chance_%"] = {
+	mod("AdditionalFissureChance", "BASE", nil)
+},
+["surpassing_chance_%_to_create_an_additional_fissure"] = {
+	mod("SurpassingAdditionalFissureChance", "BASE", nil)
+},
+["base_number_of_additional_fissures"] = {
+	mod("AdditionalFissureCount", "BASE", nil)
+},
 -- Final Strike
 ["final_strike_is_ancestrally_boosted"] = {
 	flag("Condition:AncestrallyBoosted", { type = "Condition", var = "FinalStrike" }),
