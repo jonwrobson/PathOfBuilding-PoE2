@@ -516,6 +516,8 @@ local modNameList = {
 	["maximum fortification"] = "MaximumFortification",
 	["fortification"] = "MinimumFortification",
 	["maximum valour"] = "MaximumValour",
+	["glory generation"] = "GloryGeneration",
+	["glory generation for banner skills"] = { "GloryGeneration", tag = { type = "SkillType", skillType = SkillType.Banner } },
 	["parried debuff magnitude"] = "ParryDebuffMagnitude",
 	["parried debuff duration"] = "ParryDebuffDuration",
 	["parry range"] = { "ParryRangeNonProj", "ParryRangeProj" },
@@ -783,6 +785,7 @@ local modNameList = {
 	["magnitude of chill"] = "EnemyChillMagnitude",
 	["magnitude of chill you inflict"] = "EnemyChillMagnitude",
 	["magnitude of jagged ground you create"] = "EnemyJaggedGroundMagnitude",
+	["jagged ground duration"] = "JaggedGroundDuration",
 	["magnitude of bleeding"] = { "AilmentMagnitude", keywordFlags = KeywordFlag.Bleed },
 	["magnitude of bleeding you inflict"] = { "AilmentMagnitude", keywordFlags = KeywordFlag.Bleed },
 	["magnitude of ignite"] = { "AilmentMagnitude", keywordFlags = KeywordFlag.Ignite },
@@ -2036,6 +2039,10 @@ local modTagList = {
 	["when you warcry"] = { tag = { type = "Condition", var = "UsedWarcryRecently" } },
 	["if you[' ]h?a?ve warcried recently"] = { tag = { type = "Condition", var = "UsedWarcryRecently" } },
 	["for each time you[' ]h?a?ve warcried recently"] = { tag = { type = "Multiplier", var = "WarcryUsedRecently" } },
+	["for each different warcry you[' ]h?a?ve used recently"] = { tag = { type = "Multiplier", var = "DifferentWarcryUsedRecently" } },
+	["if you[' ]h?a?ve used a skill that requires glory in the past 20 seconds"] = { tag = { type = "Condition", var = "UsedGlorySkillInPast20Sec" } },
+	["for each time you[' ]h?a?ve used a skill that requires glory in the past 6 seconds"] = { tag = { type = "Multiplier", var = "GlorySkillUsedPast6Sec" } },
+	["for each time you[' ]h?a?ve used a skill that requires glory in the past 6 seconds, up to (%d+) times"] = function(num) return { tag = { type = "Multiplier", var = "GlorySkillUsedPast6Sec", limit = num } } end,
 	["for each time you[' ]h?a?ve been stunned recently"] = { tag = { type = "Multiplier", var = "StunnedRecently" } },
 	["when you warcry"] = { tag = { type = "Condition", var = "UsedWarcryRecently" } },
 	["if you[' ]h?a?ve warcried in the past 8 seconds"] = { tag = { type = "Condition", var = "UsedWarcryInPast8Seconds" } },
@@ -3411,6 +3418,22 @@ local specialModList = {
 		mod("ExtraSkill", "LIST", { skillId = "SorceryWardPlayer", level = 1 }),
 	},
 	["sorcery ward's barrier can also take physical and chaos damage from hits"] = { flag("Condition:CeremonialAblution") },
+	-- Glory
+	["generate (%d+) glory when you kill an enemy"] = function(num) return { mod("GloryOnKill", "BASE", num) } end,
+	["generate (%d+) glory when hit by an enemy"] = function(num) return { mod("GloryWhenHit", "BASE", num) } end,
+	["skills generate (%d+) glory when you warcry"] = function(num) return { mod("GloryOnWarcry", "BASE", num) } end,
+	["skills which require glory generate (%d+) glory every (%d+) seconds"] = function(num, _, interval) return { mod("GloryPerSecond", "BASE", num / tonumber(interval)) } end,
+	["skills which require glory generate (%d+) glory every second if you have used a life flask recently"] = function(num) return { mod("GloryPerSecond", "BASE", num, { type = "Condition", var = "UsingLifeFlask" }) } end,
+	["skills gain (%d+) glory every (%d+) seconds for each rare or unique monster in your presence"] = function(num, _, interval) return { mod("GloryPerSecond", "BASE", num / tonumber(interval), { type = "Multiplier", var = "NearbyRareOrUniqueEnemies" }) } end,
+	["banners gain (%d+) glory per second"] = function(num) return { mod("GloryPerSecond", "BASE", num, { type = "SkillType", skillType = SkillType.Banner }) } end,
+	["when a banner expires, recover (%d+)%% of the glory required for that banner"] = function(num) return { mod("GloryRecoveredOnExpire", "BASE", num, { type = "SkillType", skillType = SkillType.Banner }) } end,
+	["skills have a (%d+)%% chance to not consume glory"] = function(num) return { mod("GloryNotConsumedChance", "BASE", num) } end,
+	["(%d+)%% chance for skills to retain 40%% of glory on use"] = function(num) return { mod("GloryRetainChance", "BASE", num) } end,
+	["consuming glory grants you (%d+)%% increased attack damage per glory consumed for 6 seconds, up to (%d+)%%"] = function(num, _, limit) return {
+		mod("Damage", "INC", num, nil, ModFlag.Attack, { type = "Multiplier", var = "GloryConsumedPast6Sec", limit = tonumber(limit), limitTotal = true })
+	} end,
+	-- Jagged Ground
+	["enemies in jagged ground you create take (%d+)%% increased damage"] = function(num) return { mod("EnemyModifier", "LIST", { mod = mod("DamageTaken", "INC", num, { type = "Condition", var = "OnJaggedGround" }) }) } end,
 	-- Warrior - Smith of Kitava
 	["body armour grants armour also applies to (%a+) damage taken from hits"] = function(_, dmgType) return {
 		mod("ArmourAppliesTo"..firstToUpper(dmgType).."DamageTaken", "BASE", 100, { type = "ItemCondition", itemSlot = "Body Armour", rarityCond = "NORMAL" })

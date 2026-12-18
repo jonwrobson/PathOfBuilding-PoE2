@@ -750,6 +750,54 @@ return function(mod, flag, skill)
 ["warcry_empowers_per_X_monster_power"] = {
 	mod("WarcryPowerPer", "BASE", nil),
 },
+-- Glory
+["active_skill_requires_X_glory"] = {
+	skill("gloryRequired", nil),
+},
+["support_glory_required_+%_final"] = {
+	mod("GloryRequired", "MORE", nil),
+},
+["active_skill_generates_mp_%_glory_per_attack_hit"] = {
+	skill("gloryMPPerAttackHit", nil),
+},
+["active_skill_generates_mp_%_glory_per_elemental_hit"] = {
+	skill("gloryMPPerElementalHit", nil),
+},
+["active_skill_generates_mp_%_glory_per_chaos_hit"] = {
+	skill("gloryMPPerChaosHit", nil),
+},
+["active_skill_generates_mp_%_glory_per_heavy_stun"] = {
+	skill("gloryMPPerHeavyStun", nil),
+},
+["active_skill_generates_mp_%_glory_per_freeze"] = {
+	skill("gloryMPPerFreeze", nil),
+},
+["active_skill_generates_mp_%_glory_per_ignite"] = {
+	skill("gloryMPPerIgnite", nil),
+},
+["active_skill_hundred_times_generates_glory_per_ignite"] = {
+	skill("gloryPerIgnite", nil),
+	div = 100,
+},
+["active_skill_hundred_times_generates_glory_per_shock"] = {
+	skill("gloryPerShock", nil),
+	div = 100,
+},
+["glory_generated_from_unique_monsters_+%_final"] = {
+	mod("GloryFromUniqueMonsters", "MORE", nil),
+},
+["gain_X_glory_when_an_enemy_is_killed"] = {
+	mod("GloryOnKill", "BASE", nil),
+},
+["chance_to_not_consume_glory_%"] = {
+	mod("GloryNotConsumedChance", "BASE", nil),
+},
+["chance_to_retain_40%_of_glory_on_use_%"] = {
+	mod("GloryRetainChance", "BASE", nil),
+},
+["active_skill_can_generate_glory_even_if_an_instance_of_this_skill_is_active"] = {
+	skill("gloryGainWhileActive", true),
+},
 ["display_this_skill_cooldown_does_not_recover_during_buff"] = {
 	flag("NoCooldownRecoveryInDuration"),
 },
