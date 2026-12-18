@@ -168,6 +168,10 @@ local function refreshJewelStatCache(env)
 	GlobalCache.cachedData[env.mode].radiusJewelData = { }
 
 	for _, rad in pairs(env.radiusJewelList) do
+		-- Node-dependent functions (e.g. "X in Radius are Transformed") need the real node, so they are not cached
+		if rad.nodeDependent then
+			goto continue
+		end
 		if not GlobalCache.cachedData[env.mode].radiusJewelData[rad.nodeId] then
 			GlobalCache.cachedData[env.mode].radiusJewelData[rad.nodeId] = { }
 			GlobalCache.cachedData[env.mode].radiusJewelData[rad.nodeId].hash = rad.jewelHash
@@ -178,6 +182,7 @@ local function refreshJewelStatCache(env)
 		runRadiusJewelFunc(rad, normalNode, GlobalCache.cachedData[env.mode].radiusJewelData[rad.nodeId].smallModList, rad.data)
 		runRadiusJewelFunc(rad, attributeNode, GlobalCache.cachedData[env.mode].radiusJewelData[rad.nodeId].attributeModList, rad.data)
 		runRadiusJewelFunc(rad, notableNode, GlobalCache.cachedData[env.mode].radiusJewelData[rad.nodeId].notableModList, rad.data)
+		::continue::
 	end
 end
 
@@ -215,7 +220,9 @@ function calcs.buildModListForNode(env, node, reuse, incSmallPassiveSkill, inclu
 	-- Run first pass radius jewels // jewel functions caught by jewelOtherFuncs
 	for _, rad in pairs(env.radiusJewelList) do
 		if rad.type == "Other" and rad.nodes[node.id] and rad.nodes[node.id].type ~= "Mastery" then
-			if rad.item.baseName:find("Time%-Lost") == nil and rad.item.baseName:find("Timeless Jewel") == nil then
+			if rad.nodeDependent then
+				-- handled in the loop below
+			elseif rad.item.baseName:find("Time%-Lost") == nil and rad.item.baseName:find("Timeless Jewel") == nil then
 				runRadiusJewelFunc(rad, node, modList, rad.data)
 			elseif node.type == "Normal" or node.type == "Notable" then
 				local cache = GlobalCache.cachedData[env.mode].radiusJewelData[rad.nodeId]
@@ -231,6 +238,11 @@ function calcs.buildModListForNode(env, node, reuse, incSmallPassiveSkill, inclu
 				end
 				break
 			end
+		end
+	end
+	for _, rad in pairs(env.radiusJewelList) do
+		if rad.nodeDependent and rad.type == "Other" and rad.nodes[node.id] and rad.nodes[node.id].type ~= "Mastery" then
+			runRadiusJewelFunc(rad, node, modList, rad.data)
 		end
 	end
 
@@ -366,39 +378,39 @@ function calcs.buildModListForNode(env, node, reuse, incSmallPassiveSkill, inclu
 			for _, modCriteria in ipairs(mod) do
 				if modCriteria.type == "Condition" and modCriteria.var and modCriteria.var:match("^WeaponSet") then
 					if tonumber(modCriteria.var:match("(%d)")) == env.weaponSet then
-						localSmallIncEffect = mod.value
+						localSmallIncEffect = localSmallIncEffect + mod.value
 					end
 					hasWSCondition = true
 				end
 			end
 			if not hasWSCondition then
-				localSmallIncEffect = mod.value
+				localSmallIncEffect = localSmallIncEffect + mod.value
 			end
 		end
 		if mod.name == "JewelNotablePassiveSkillEffect" then
 			for _, modCriteria in ipairs(mod) do
 				if modCriteria.type == "Condition" and modCriteria.var and modCriteria.var:match("^WeaponSet") then
 					if tonumber(modCriteria.var:match("(%d)")) == env.weaponSet then
-						localNotableIncEffect = mod.value
+						localNotableIncEffect = localNotableIncEffect + mod.value
 					end
 					hasWSCondition = true
 				end
 			end
 			if not hasWSCondition then
-				localNotableIncEffect = mod.value
+				localNotableIncEffect = localNotableIncEffect + mod.value
 			end
 		end
 	end
 
 	-- Apply Inc Node scaling from Hulking Form
-	if (incSmallPassiveSkill + localSmallIncEffect) > 0 and node.type == "Normal" and not node.isAttribute and not node.ascendancyName then
+	if (incSmallPassiveSkill + localSmallIncEffect) ~= 0 and node.type == "Normal" and not node.isAttribute and not node.ascendancyName then
 		local scale = 1 + (incSmallPassiveSkill + localSmallIncEffect) / 100
 		local scaledList = new("ModList"):ModList()
 		scaledList:ScaleAddList(modList, scale)
 		modList = scaledList
 	end
 
-	if localNotableIncEffect > 0 and node.type == "Notable" and not node.isAttribute and not node.ascendancyName then
+	if localNotableIncEffect ~= 0 and node.type == "Notable" and not node.isAttribute and not node.ascendancyName then
 		local scale = 1 + localNotableIncEffect / 100
 		local scaledList = new("ModList"):ModList()
 		scaledList:ScaleAddList(modList, scale)
@@ -1344,6 +1356,7 @@ function calcs.initEnv(build, mode, override, specEnv)
 								nodes = node.nodesInRadius and node.nodesInRadius[effectiveRadiusIndex] or { },
 								func = func.func,
 								type = func.type,
+								nodeDependent = func.nodeDependent,
 								item = item,
 								nodeId = slot.nodeId,
 								attributes = node.attributesInRadius and node.attributesInRadius[effectiveRadiusIndex] or { },

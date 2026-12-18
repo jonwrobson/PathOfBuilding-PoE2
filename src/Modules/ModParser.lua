@@ -1661,6 +1661,8 @@ local modTagList = {
 	["per (%d+) t?o?t?a?l? ?(i?t?e?m? ?)armour on equipped armour items"] = function(num) return { tag = { type = "PerStat", stat = "ArmourOnAllArmourItems", div = num } } end,
 	["per (%d+) (i?t?e?m? ?)energy shield on equipped armour items"] = function(num) return { tag = { type = "PerStat", stat = "EnergyShieldOnAllArmourItems", div = num } } end,
 	["for every (%d+) (i?t?e?m? ?)energy shield on equipped body armour"] = function(num) return { tag = { type = "PerStat", stat = "EnergyShieldOnBody Armour", div = num } } end,
+	["per (%d+) (i?t?e?m? ?)energy shield on equipped body armour"] = function(num) return { tag = { type = "PerStat", stat = "EnergyShieldOnBody Armour", div = num } } end,
+	["per (%d+) (i?t?e?m? ?)armour and evasion r?a?t?i?n?g? ?on equipped body armour"] = function(num) return { tag = { type = "PerStat", statList = { "ArmourOnBody Armour", "EvasionOnBody Armour" }, div = num } } end,
 	["per (%d+) (i?t?e?m? ?)armour on equipped shield"] = function(num) return { tagList = { { type = "PerStat", stat = "ArmourOnWeapon 2", div = num }, { type = "Condition", var = "UsingShield" } } } end,
 	["per (%d+) (i?t?e?m? ?)armour [ao][nr]d? evasion r?a?t?i?n?g? ?on shield"] = function(num) return { tagList = { { type = "PerStat", statList = { "ArmourOnWeapon 2", "EvasionOnWeapon 2" }, div = num }, { type = "Condition", var = "UsingShield" } } } end,
 	["per (%d+) (i?t?e?m? ?)armour [ao][nr]d? evasion r?a?t?i?n?g? ?on equipped shield"] = function(num) return { tagList = { { type = "PerStat", statList = { "ArmourOnWeapon 2", "EvasionOnWeapon 2" }, div = num }, { type = "Condition", var = "UsingShield" } } } end,
@@ -3550,6 +3552,12 @@ local specialModList = {
 	["%+(%d+) to limit for elemental skills"] = function(num) return {
 		mod("AdditionalCooldownUses", "BASE", num, { type = "SkillType", skillTypeList = { SkillType.Cold, SkillType.Fire, SkillType.Lightning }})
 	} end,
+	["%+(%d+) to limit for (%a+) skills"] = function(num, _, skillType)
+		local skillTypeMap = { fire = SkillType.Fire, cold = SkillType.Cold, lightning = SkillType.Lightning, chaos = SkillType.Chaos, physical = SkillType.Physical }
+		if skillTypeMap[skillType] then
+			return { mod("AdditionalCooldownUses", "BASE", num, { type = "SkillType", skillType = skillTypeMap[skillType] }) }
+		end
+	end,
 	-- Monk - Chayula
 	["base maximum nightguard is (%d+)"] = function(num) return { flag("PlayerHasNightguard"), mod("Nightguard", "BASE", num) } end,
 	["removes all spirit"] = { mod("Spirit", "OVERRIDE", 0) },
@@ -6823,7 +6831,7 @@ local function parseMod(line, order)
 	for pattern, patternVal in pairs(jewelFuncList) do
 		local _, _, cap1, cap2, cap3, cap4, cap5 = lineLower:find(pattern, 1)
 		if cap1 then
-			return {mod("JewelFunc", "LIST", {func = patternVal.func(cap1, cap2, cap3, cap4, cap5), type = patternVal.type }) }
+			return {mod("JewelFunc", "LIST", {func = patternVal.func(cap1, cap2, cap3, cap4, cap5), type = patternVal.type, nodeDependent = patternVal.nodeDependent }) }
 		end
 	end
 	local jewelFunc = jewelFuncList[lineLower]
@@ -7283,6 +7291,10 @@ local jewelOtherFuncs = {
 	["Increases and Reductions to Physical Damage in Radius are Transformed to apply to Cold Damage"] = getSimpleConv({ "PhysicalDamage" }, "ColdDamage", "INC", true),
 	["Increases and Reductions to Cold Damage in Radius are Transformed to apply to Physical Damage"] = getSimpleConv({ "ColdDamage" }, "PhysicalDamage", "INC", true),
 	["Increases and Reductions to other Damage Types in Radius are Transformed to apply to Fire Damage"] = getSimpleConv({ "PhysicalDamage","ColdDamage","LightningDamage","ChaosDamage","ElementalDamage" }, "FireDamage", "INC", true),
+	-- Time-Lost jewels: "Increases and Reductions to" / " Cold and Fire Damage in Radius are transformed to apply to Lightning Damage"
+	["(%a+) and (%a+) Damage in Radius are transformed to apply to (%a+) Damage"] = function(src1, src2, dst)
+		return getSimpleConv({ firstToUpper(src1).."Damage", firstToUpper(src2).."Damage" }, firstToUpper(dst).."Damage", "INC", true)
+	end,
 	["Passives granting Lightning Resistance or all Elemental Resistances in Radius also grant Chance to Block Spells at (%d+)%% of its value"] = function(num)
 		return getSimpleConv({ "LightningResist","ElementalResist" }, "SpellBlockChance", "BASE", false, num / 100)
 	end,
@@ -7347,6 +7359,22 @@ local jewelOtherFuncs = {
 			if node and node.type == "Notable" then
 				out:NewMod("JewelNotablePassiveSkillEffect", "INC", tonumber(num), data.modSource, { type = "GlobalEffect", effectType = "Global", unscalable = true })
 				out[#out].parsedLine = num.."% increased Effect"
+			end
+		end
+	end,
+	["(%d+)%% reduced Effect of Small Passive Skills in Radius$"] = function(num)
+		return function(node, out, data)
+			if node and node.type == "Normal" and not node.isAttribute then
+				out:NewMod("JewelSmallPassiveSkillEffect", "INC", -tonumber(num), data.modSource, { type = "GlobalEffect", effectType = "Global", unscalable = true })
+				out[#out].parsedLine = num.."% reduced Effect"
+			end
+		end
+	end,
+	["(%d+)%% reduced Effect of Notable Passive Skills in Radius$"] = function(num)
+		return function(node, out, data)
+			if node and node.type == "Notable" then
+				out:NewMod("JewelNotablePassiveSkillEffect", "INC", -tonumber(num), data.modSource, { type = "GlobalEffect", effectType = "Global", unscalable = true })
+				out[#out].parsedLine = num.."% reduced Effect"
 			end
 		end
 	end,
@@ -7597,7 +7625,8 @@ for k, v in pairs(jewelOtherFuncs) do
 		return function(node, out, other)
 			return innerFuncOrNil(node, out, other)
 		end
-	end, type = "Other" }
+	-- Transform functions read the real node's mods, so they can't use the Time-Lost per-node-type cache
+	end, type = "Other", nodeDependent = k:lower():find("transformed") and true or nil }
 end
 for k, v in pairs(jewelSelfFuncs) do
 	jewelFuncList[k:lower()] = { func = v, type = "Self" }
