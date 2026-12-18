@@ -507,6 +507,9 @@ local modNameList = {
 	["effect of withered"] = "WitherEffect",
 	["withered magnitude"] = "WitherEffect",
 	["effect of fully broken armour"] = "FullyBrokenArmourEffect",
+	["armour break duration"] = "ArmourBreakDuration",
+	["armour break taken"] = "ArmourBreakTaken",
+	["effect of maim"] = "MaimEffect",
 	["warcry effect"] = { "BuffEffect", keywordFlags = KeywordFlag.Warcry },
 	["aspect of the avian buff effect"] = { "BuffEffect", tag = { type = "SkillName", skillName = "Aspect of the Avian" } },
 	["maximum rage"] = "MaximumRage",
@@ -869,6 +872,8 @@ local modNameList = {
 	["aura magnitudes"] = { "AuraEffect" },
 	-- Other negative effects
 	["to daze"] = "DazeChance",
+	["to maim"] = "MaimChance",
+	["to maim on hit"] = "MaimChance",
 	["to inflict daze"] = "DazeChance",
 	-- Build-up effects
 	["electrocute buildup"] = "EnemyElectrocuteBuildup",
@@ -3406,7 +3411,7 @@ local specialModList = {
 	["carry a chest which adds (%d+) inventory slots"] = { },
 	-- Warrior - Warbringer
 	["ignore warcry cooldowns"] ={ mod("CooldownRecovery", "OVERRIDE", 0, { type = "SkillType", skillType = SkillType.Warcry}) },
-	["break armour equal to (%d+)%% of hit damage dealt"] = { flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" })}, -- 'Anvil's Weight'
+	["break armour equal to (%d+)%% of hit damage dealt"] = function(num) return { flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" }), mod("ArmourBreakDamagePercent", "BASE", num) } end, -- 'Anvil's Weight'
 	["you can break enemy armour to below 0"] = { flag("Condition:CanArmourBreakBelowZero", { type = "GlobalEffect", effectType = "Buff", effectName = "ImplodingImpacts" })}, -- 'Imploding Impacts'
 	["fully broken armour you inflict increases all damage taken from hits instead"] = { flag("FullyBrokenArmourIncreasesAllDamageFromHits", { type = "GlobalEffect", effectType = "Buff", effectName = "ImplodingImpacts" })},
 	["trigger ancestral spirits when you summon a totem"] = { },
@@ -3864,7 +3869,15 @@ local specialModList = {
 	["hits have (%d+)%% increased critical hit chance against you"] = function(num) return { mod("EnemyCritChance", "INC", num) } end,
 	["hits have (%d+)%% reduced critical hit chance against you"] = function(num) return { mod("EnemyCritChance", "INC", -num) } end,
 	["stuns from critical hits have (%d+)%% increased duration"] = function(num) return { mod("EnemyStunDurationOnCrit", "INC", num) } end,
-	["break armour on critical hit with spells equal to (%d+)%% of physical damage dealt"] = { flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" }, { type = "Condition", neg = true, var = "NeverCrit" })},
+	["break armour on critical hit with spells equal to (%d+)%% of physical damage dealt"] = function(num) return {
+		flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" }, { type = "Condition", neg = true, var = "NeverCrit" }),
+		mod("ArmourBreakPhysicalDamagePercent", "BASE", num, nil, ModFlag.Spell, { type = "Condition", var = "CriticalStrike" }),
+	} end,
+	["critical hits break (%d+)%% increased armour"] = function(num) return { mod("ArmourBreakPerHit", "INC", num, { type = "Condition", var = "CriticalStrike" }) } end, -- 'Sundering'
+	["critical hits break (%d+) armour"] = function(num) return {
+		flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" }, { type = "Condition", neg = true, var = "NeverCrit" }),
+		mod("ArmourBreakPerHit", "BASE", num, { type = "Condition", var = "CriticalStrike" }),
+	} end,
 	-- Generic Ailments
 	["enemies take (%d+)%% increased damage for each type of ailment you have inflicted on them"] = function(num) return {
 		mod("EnemyModifier", "LIST", { mod = mod("DamageTaken", "INC", num) }, { type = "ActorCondition", actor = "enemy", var = "Frozen" }),
@@ -4365,6 +4378,42 @@ local specialModList = {
 	["elemental damage with hits is lucky while you are shocked"] = { flag("ElementalLuckHits", { type = "Condition", var = "Shocked" }) },
 	["break (%d+)%% of armour on heavy stunning an enemy"] = { flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" }) },
 	["break (%d+)%% increased armour"] = function(num) return { mod("ArmourBreakPerHit", "INC", num)} end,
+	["breaks (%d+) armour on hit"] = function(num) return {
+		flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" }),
+		mod("ArmourBreakPerHit", "BASE", num, { type = "Condition", var = "{Hand}Attack" }),
+	} end,
+	["breaks (%d+) armour on critical hit"] = function(num) return {
+		flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" }),
+		mod("ArmourBreakPerHit", "BASE", num, { type = "Condition", var = "{Hand}Attack" }, { type = "Condition", var = "CriticalStrike" }),
+	} end,
+	["break armour equal to (%d+)%% of (%a+) damage dealt"] = function(num, _, dmgType) return {
+		flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" }),
+		mod("ArmourBreak"..firstToUpper(dmgType).."DamagePercent", "BASE", num),
+	} end,
+	["minions break armour equal to (%d+)%% of physical damage dealt"] = function(num) return {
+		mod("MinionModifier", "LIST", { mod = flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" }) }),
+		mod("MinionModifier", "LIST", { mod = mod("ArmourBreakPhysicalDamagePercent", "BASE", num) }),
+	} end,
+	["breaks armour equal to (%d+)%% of damage from hits with this weapon"] = function(num) return { -- 'Sculpted Suffering'
+		flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" }),
+		mod("ArmourBreakDamagePercent", "BASE", num, { type = "Condition", var = "{Hand}Attack" }),
+	} end,
+	["shield skills fully break armour when they heavy stun targets"] = { flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" }, { type = "SkillType", skillType = SkillType.ShieldSkill }) },
+	["enemies you fully armour break are maimed"] = { mod("EnemyModifier", "LIST", { mod = flag("Condition:Maimed", { type = "Condition", var = "ArmourFullyBroken" }) }) }, -- 'Punctured Lung'
+	["enemies you fully armour break cannot regenerate life"] = { mod("EnemyModifier", "LIST", { mod = flag("NoLifeRegen", { type = "Condition", var = "ArmourFullyBroken" }) }) },
+	["targets you fully armour break count as on full life"] = { mod("EnemyModifier", "LIST", { mod = flag("Condition:FullLife", { type = "Condition", var = "ArmourFullyBroken" }) }) },
+	-- Crushing Blows, Heavy Stun and Maim
+	["your hits are crushing blows"] = { flag("CrushingBlow") }, -- 'Crushing Impacts'
+	["your heavy stun buildup empties (%d+)%% faster"] = function(num) return { mod("HeavyStunDecayRate", "INC", num) } end, -- 'Defender's Resolve'
+	["your heavy stun buildup empties (%d+)%% slower"] = function(num) return { mod("HeavyStunDecayRate", "INC", -num) } end,
+	["your heavy stun buildup empties (%d+)%% faster if you've successfully parried recently"] = function(num) return { mod("HeavyStunDecayRate", "INC", num, { type = "Condition", var = "ParriedRecently" }) } end, -- 'Resolute Reprisal'
+	["your heavy stun buildup empties (%d+)%% faster per (%d+) tribute"] = function(num, _, div) return { mod("HeavyStunDecayRate", "INC", num, { type = "PerStat", stat = "Tribute", actor = "parent", div = tonumber(div) }) } end,
+	["empowered attacks have (%d+)%% increased stun buildup"] = function(num) return { mod("EnemyHeavyStunBuildup", "INC", num, nil, ModFlag.Attack, { type = "Condition", var = "Empowered" }) } end, -- 'Bravado'
+	["(%d+)%% increased stun threshold during empowered attacks"] = function(num) return { mod("StunThreshold", "INC", num, { type = "Condition", var = "Empowered" }) } end, -- 'Bravado'
+	["heavy stuns targets with opening blows"] = { mod("EnemyModifier", "LIST", { mod = flag("Condition:HeavyStunned", { type = "ActorCondition", actor = "enemy", var = "OpeningBlow" }) }) },
+	["enemies you heavy stun are permanently crushed"] = { mod("EnemyModifier", "LIST", { mod = flag("Condition:Crushed", { type = "Condition", var = "HeavyStunned" }) }) },
+	["maim on critical hit"] = { mod("MaimChance", "BASE", 100, { type = "Condition", var = "CriticalStrike" }, { type = "Condition", var = "{Hand}Attack" }) },
+	["attacks with this weapon maim on hit"] = { mod("MaimChance", "BASE", 100, nil, ModFlag.Attack, { type = "Condition", var = "{Hand}Attack" }) },
 	["break (%d+)%% increased armour on enemies affected by ailments"] = function(num) return {
 		mod("ArmourBreakPerHit", "INC", num, { type = "ActorCondition", actor = "enemy", varList = { "Frozen","Chilled","Shocked","Electrocuted","Ignited","Poisoned","Bleeding" } } )
 	} end,
