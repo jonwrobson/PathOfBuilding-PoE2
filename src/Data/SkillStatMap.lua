@@ -1497,6 +1497,22 @@ return function(mod, flag, skill)
 ["chance_to_bleed_on_hit_%_chance_in_blood_stance"] = {
 	mod("BleedChance", "BASE", nil, ModFlag.Attack, 0, { type = "Condition", var = "BloodStance" }),
 },
+["maim_on_hit_%"] = {
+	mod("MaimChance", "BASE", nil),
+},
+["global_maim_on_hit"] = {
+	mod("MaimChance", "BASE", nil),
+	value = 100,
+},
+["cannot_inflict_maim"] = {
+	flag("CannotMaim"),
+},
+["maim_effect_+%"] = {
+	mod("MaimEffect", "INC", nil),
+},
+["crushing_blow"] = {
+	flag("CrushingBlow"),
+},
 ["chance_to_bleed_on_hit_%_vs_maimed"] = {
 	mod("BleedChance", "BASE", nil, 0, 0, { type = "ActorCondition", actor = "enemy", var = "Maimed" })
 },
@@ -3253,6 +3269,7 @@ return function(mod, flag, skill)
 },
 ["armour_break_physical_damage_%_dealt_as_armour_break"] = {
 	flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" }),
+	mod("ArmourBreakPhysicalDamagePercent", "BASE", nil),
 },
 ["chaos_damage_%_dealt_as_armour_break"] = {
 	flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" }),

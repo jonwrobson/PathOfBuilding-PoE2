@@ -2848,6 +2848,28 @@ function calcs.buildDefenceEstimations(env, actor)
 			end
 		end
 		output.InterruptStunAvoidChance = m_min(modDB:Sum("BASE", nil, "AvoidInterruptStun"), 100)
+		-- Heavy Stun buildup on you empties at a base rate after a delay without further buildup
+		if actor == env.player then
+			local decayInc = modDB:Sum("INC", nil, "HeavyStunDecayRate")
+			local decayMore = modDB:More(nil, "HeavyStunDecayRate")
+			output.HeavyStunDecayRate = data.characterConstants["poise_decay_%_per_second"] * m_max(1 + decayInc / 100, 0) * decayMore
+			output.HeavyStunDecayDelay = data.characterConstants["poise_decay_delay_ms"] / 1000
+			output.HeavyStunDecayFullTime = output.HeavyStunDecayRate > 0 and 100 / output.HeavyStunDecayRate or 0
+			if breakdown then
+				breakdown.HeavyStunDecayRate = {
+					s_format("%d%% ^8(base Heavy Stun buildup emptied per second)", data.characterConstants["poise_decay_%_per_second"]),
+				}
+				if decayInc ~= 0 then
+					t_insert(breakdown.HeavyStunDecayRate, s_format("x %.2f ^8(empties faster/slower)", 1 + decayInc / 100))
+				end
+				if decayMore ~= 1 then
+					t_insert(breakdown.HeavyStunDecayRate, s_format("x %.2f ^8(more/less)", decayMore))
+				end
+				t_insert(breakdown.HeavyStunDecayRate, s_format("= %.1f%% per second", output.HeavyStunDecayRate))
+				t_insert(breakdown.HeavyStunDecayRate, s_format("Starts after %.1fs without Heavy Stun buildup", output.HeavyStunDecayDelay))
+				t_insert(breakdown.HeavyStunDecayRate, s_format("Full bar empties in %.2fs after the delay", output.HeavyStunDecayFullTime))
+			end
+		end
 		local effectiveEnemyDamage = output["totalTakenHit"] + output["PhysicalTakenHit"] * 0.25
 		if damageCategoryConfig ~= "Average" then
 			effectiveEnemyDamage = effectiveEnemyDamage * data.misc.PhysicalStunMult * (1 + data.misc.MeleeStunMult * 3) / 4

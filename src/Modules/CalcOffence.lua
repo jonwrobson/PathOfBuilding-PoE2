@@ -6170,6 +6170,7 @@ function calcs.offence(env, actor, activeSkill)
 			else
 				globalOutput[ailment .. "BuildupAvg"] = 0
 			end
+			output[ailment .. "BuildupPerHit"] = globalOutput[ailment .. "BuildupAvg"]
 
 			if breakdown then
 				globalBreakdown[ailment .. "Buildup"] = {
@@ -6191,6 +6192,139 @@ function calcs.offence(env, actor, activeSkill)
 				t_insert(globalBreakdown[ailment .. "Buildup"], s_format("Average "..ailment.." buildup"))
 				t_insert(globalBreakdown[ailment .. "Buildup"], s_format("= %.1f%%", totalAvgPoiseBuildup))
 			end
+		end
+
+
+		-- Calculate hits needed to Heavy Stun, including Crushing Blows
+		-- Crushing Blows cause a Heavy Stun on enemies that are Primed for Stun (poe2db Keywords: Crushing Blows, Primed for Stun)
+		local heavyStunBuildup = output.HeavyStunBuildupPerHit or 0
+		if heavyStunBuildup > 0 then
+			local hitRate = output.HitChance / 100 * (globalOutput.HitSpeed or globalOutput.Speed) * (output.DpsMultiplier or 1)
+			local hitsNormal = m_ceil(100 / heavyStunBuildup)
+			output.HeavyStunHitsRequired = hitsNormal
+			local crushingBlow = skillModList:Flag(cfg, "CrushingBlow")
+			local primedThreshold
+			if crushingBlow then
+				local enemyRarity = (enemyDB:Flag(nil, "Condition:Unique") and "Unique" or (enemyDB:Flag(nil, "Condition:RareOrUnique") and "Rare" or "Normal"))
+				primedThreshold = data.misc.PrimedForStunThreshold[enemyRarity]
+				-- The enemy must already be Primed when the Crushing Blow lands, so the hit after reaching the threshold stuns
+				output.HeavyStunHitsRequired = m_min(hitsNormal, m_ceil(primedThreshold / heavyStunBuildup) + 1)
+			end
+			output.HeavyStunTime = hitRate > 0 and output.HeavyStunHitsRequired / hitRate or 0
+			if breakdown then
+				breakdown.HeavyStunHitsRequired = {
+					s_format("%.1f%% ^8(Heavy Stun buildup per hit)", heavyStunBuildup),
+					s_format("100%% / %.1f%% = %d hits ^8(to fill the Stun bar)", heavyStunBuildup, hitsNormal),
+				}
+				if crushingBlow then
+					t_insert(breakdown.HeavyStunHitsRequired, s_format("Crushing Blow: enemy is Primed for Stun at %d%% buildup", primedThreshold))
+					t_insert(breakdown.HeavyStunHitsRequired, s_format("ceil(%d%% / %.1f%%) + 1 = %d hits ^8(Prime, then Crushing Blow)", primedThreshold, heavyStunBuildup, m_ceil(primedThreshold / heavyStunBuildup) + 1))
+				end
+				t_insert(breakdown.HeavyStunHitsRequired, s_format("= %d hits", output.HeavyStunHitsRequired))
+				breakdown.HeavyStunTime = {
+					s_format("%d ^8(hits to Heavy Stun)", output.HeavyStunHitsRequired),
+					s_format("/ %.2f ^8(hits per second)", hitRate),
+					s_format("= %.2fs ^8(ignores enemy buildup decay)", output.HeavyStunTime),
+				}
+			end
+		end
+
+		-- Calculate Armour Break per hit
+		-- Flat amounts and "Break Armour equal to X% of <type> damage dealt" are summed, then scaled by increased/more Armour Break
+		do
+			local function armourBreakForHit(isCrit)
+				local breakCfg = copyTable(cfg, true)
+				breakCfg.skillCond = setmetatable({ CriticalStrike = isCrit }, { __index = cfg.skillCond })
+				local flat = skillModList:Sum("BASE", breakCfg, "ArmourBreakPerHit")
+				local fromDamage = 0
+				for _, damageType in ipairs(dmgTypeList) do
+					local hitAvg = output[damageType .. (isCrit and "CritAverage" or "HitAverage")] or 0
+					local percent = skillModList:Sum("BASE", breakCfg, "ArmourBreakDamagePercent", "ArmourBreak" .. damageType .. "DamagePercent")
+					fromDamage = fromDamage + hitAvg * percent / 100
+				end
+				local mod = calcLib.mod(skillModList, breakCfg, "ArmourBreakPerHit") * calcLib.mod(enemyDB, nil, "ArmourBreakTaken")
+				return flat, fromDamage, mod, (flat + fromDamage) * mod
+			end
+			if skillFlags.hit and not skillFlags.fakeHit and not skillModList:Flag(cfg, "CannotArmourBreak") then
+				local critChance = (output.CritChance or 0) / 100
+				local hitFlat, hitFromDamage, hitMod, hitBreak = armourBreakForHit(false)
+				local critFlat, critFromDamage, critMod, critBreak = armourBreakForHit(true)
+				output.ArmourBreakPerHitAvg = hitBreak * (1 - critChance) + critBreak * critChance
+				if output.ArmourBreakPerHitAvg > 0 then
+					output.ArmourBreakDuration = data.gameConstants["BaseBrokenArmourDurationMs"] / 1000 * calcLib.mod(skillModList, cfg, "ArmourBreakDuration")
+					-- Players Break 3 times Armour against Normal Monsters and 2 times against Magic Monsters (poe2db Keywords: Armour Break)
+					local enemyRarityMult = 1
+					if not enemyDB:Flag(nil, "Condition:RareOrUnique") then
+						enemyRarityMult = 1 + data.characterConstants["object_inherent_armour_break_amount_+%_final_against_normal_monsters"] / 100
+					end
+					local enemyArmour = enemyDB:Sum("BASE", { source = "Config" }, "Armour")
+					local hitRate = output.HitChance / 100 * (globalOutput.HitSpeed or globalOutput.Speed) * (output.DpsMultiplier or 1)
+					if enemyArmour > 0 then
+						output.ArmourBreakHitsToFullyBreak = m_ceil(enemyArmour / (output.ArmourBreakPerHitAvg * enemyRarityMult))
+						output.ArmourBreakTimeToFullyBreak = hitRate > 0 and output.ArmourBreakHitsToFullyBreak / hitRate or 0
+					end
+					if breakdown then
+						breakdown.ArmourBreakPerHitAvg = { }
+						local function addBreakdown(label, flat, fromDamage, mod, total)
+							t_insert(breakdown.ArmourBreakPerHitAvg, label)
+							if flat ~= 0 then
+								t_insert(breakdown.ArmourBreakPerHitAvg, s_format("%d ^8(flat Armour Break)", flat))
+							end
+							if fromDamage ~= 0 then
+								t_insert(breakdown.ArmourBreakPerHitAvg, s_format("+ %.1f ^8(Armour Break from damage dealt)", fromDamage))
+							end
+							if mod ~= 1 then
+								t_insert(breakdown.ArmourBreakPerHitAvg, s_format("x %.2f ^8(increased/more Armour Break)", mod))
+							end
+							t_insert(breakdown.ArmourBreakPerHitAvg, s_format("= %.1f", total))
+						end
+						addBreakdown("Non-critical hit:", hitFlat, hitFromDamage, hitMod, hitBreak)
+						if critChance > 0 then
+							addBreakdown("Critical hit:", critFlat, critFromDamage, critMod, critBreak)
+							t_insert(breakdown.ArmourBreakPerHitAvg, s_format("Average: %.1f x %.4f + %.1f x %.4f", hitBreak, 1 - critChance, critBreak, critChance))
+							t_insert(breakdown.ArmourBreakPerHitAvg, s_format("= %.1f", output.ArmourBreakPerHitAvg))
+						end
+						breakdown.ArmourBreakDuration = {
+							s_format("%.2fs ^8(base duration)", data.gameConstants["BaseBrokenArmourDurationMs"] / 1000),
+							s_format("x %.2f ^8(increased/reduced duration)", calcLib.mod(skillModList, cfg, "ArmourBreakDuration")),
+							s_format("= %.2fs", output.ArmourBreakDuration),
+						}
+						if output.ArmourBreakHitsToFullyBreak then
+							breakdown.ArmourBreakHitsToFullyBreak = {
+								s_format("%d ^8(enemy base Armour)", enemyArmour),
+								s_format("/ (%.1f ^8(Armour Break per hit)", output.ArmourBreakPerHitAvg),
+								s_format("x %.0f) ^8(%s)", enemyRarityMult, enemyRarityMult > 1 and "3x against Normal monsters" or "Rare or Unique enemy"),
+								s_format("= %d hits", output.ArmourBreakHitsToFullyBreak),
+							}
+							breakdown.ArmourBreakTimeToFullyBreak = {
+								s_format("%d ^8(hits to Fully Break Armour)", output.ArmourBreakHitsToFullyBreak),
+								s_format("/ %.2f ^8(hits per second)", hitRate),
+								s_format("= %.2fs", output.ArmourBreakTimeToFullyBreak),
+							}
+						end
+					end
+				end
+			end
+		end
+
+		-- Calculate Maim chance
+		if not skillFlags.hit or skillModList:Flag(cfg, "CannotMaim") then
+			output.MaimChanceOnHit = 0
+			output.MaimChanceOnCrit = 0
+		else
+			for _, val in ipairs({"OnHit", "OnCrit"}) do
+				local critCfg = copyTable(cfg, true)
+				critCfg.skillCond = setmetatable({ CriticalStrike = val == "OnCrit" }, { __index = cfg.skillCond })
+				output["MaimChance" .. val] = m_min(100, calcLib.val(skillModList, "MaimChance", critCfg))
+			end
+		end
+		output.MaimChance = output.MaimChanceOnHit * (1 - (output.CritChance or 0) / 100) + output.MaimChanceOnCrit * (output.CritChance or 0) / 100
+		if breakdown and output.MaimChanceOnHit ~= output.MaimChanceOnCrit then
+			breakdown.MaimChance = {
+				s_format("%d%% x %.4f ^8(chance on non-crit)", output.MaimChanceOnHit, 1 - (output.CritChance or 0) / 100),
+				s_format("+ %d%% x %.4f ^8(chance on crit)", output.MaimChanceOnCrit, (output.CritChance or 0) / 100),
+				s_format("= %.2f%%", output.MaimChance),
+			}
 		end
 
 
@@ -6555,6 +6689,13 @@ function calcs.offence(env, actor, activeSkill)
 		combineStat("ImpaleChance", "AVERAGE")
 		combineStat("ImpaleStoredDamage", "AVERAGE")
 		combineStat("ImpaleModifier", "CHANCE", "ImpaleChance")
+		combineStat("MaimChance", "AVERAGE")
+		combineStat("ArmourBreakPerHitAvg", "AVERAGE")
+		combineStat("ArmourBreakDuration", "OR")
+		combineStat("ArmourBreakHitsToFullyBreak", "OR")
+		combineStat("ArmourBreakTimeToFullyBreak", "OR")
+		combineStat("HeavyStunHitsRequired", "OR")
+		combineStat("HeavyStunTime", "OR")
 	end
 
 	-- Decay debuff (1.0): totals are calculated for the whole build in calcs.perform

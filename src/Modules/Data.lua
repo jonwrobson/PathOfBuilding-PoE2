@@ -292,6 +292,8 @@ data.misc = { -- magic numbers
 	BrandAttachmentRangeBase = 30,
 	ProjectileDistanceCap = 150,
 	MinStunChanceNeeded = 20,
+	-- Heavy Stun buildup at which an enemy is Primed for Stun (poe2db Keywords: Primed for Stun)
+	PrimedForStunThreshold = { Normal = 40, Magic = 50, Rare = 60, Unique = 70 },
 	StunBaseMult = 200,
 	StunBaseDuration = data.characterConstants["stun_base_duration_override_ms"] / 1000,
 	MinionBaseStunDuration = (data.monsterConstants["stun_base_duration_override_ms"] + data.playerMinionIntrinsicStats["stun_base_duration_override_ms"]) / 1000,
