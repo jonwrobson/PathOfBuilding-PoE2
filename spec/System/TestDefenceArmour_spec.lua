@@ -115,4 +115,45 @@ describe("TestDefenceArmour", function()
 			assert.are.near(output.EnemyCritChance / 100 + (1 - output.EnemyCritChance / 100) * 0.25, output.EnemyHitArmourDefense, 1e-9)
 		end)
 	end)
+
+	it("Rongokurai's Grace: more Armour from Equipped Boots while you have a Totem", function()
+		build.itemsTab:CreateDisplayItemFromRaw([[
+			New Item
+			Plated Greaves
+			Quality: 0
+		]])
+		build.itemsTab:AddDisplayItem()
+		local base = setMods("")
+		local bootsArmour = build.calcsTab.mainEnv.player.itemList["Boots"]:GetArmourDataValue("Armour", build.calcsTab.mainEnv.player.level)
+		assert.is_true(bootsArmour > 0)
+		local output = setMods("50% more Armour from Equipped Boots while you have a Totem\n+1000 to Armour")
+		local noTotem = output.Armour
+		output = setMods("50% more Armour from Equipped Boots while you have a Totem\n+1000 to Armour", { conditionHaveTotem = true })
+		-- only the Boots' Armour is multiplied, not the global +1000
+		assert.are.equals(round(noTotem + bootsArmour * 0.5), output.Armour)
+		assert.is_true(noTotem > base.Armour)
+	end)
+
+	it("Tawhoa's Cultivation: maximum elemental resistances while you have a Totem", function()
+		-- resistances far over the cap, so each resistance equals its maximum
+		local mods = "+200% to all Elemental Resistances\n+200% to Chaos Resistance\n+1% to Maximum Elemental Resistances while you have a Totem"
+		local base = setMods(mods)
+		local output = setMods(mods, { conditionHaveTotem = true })
+		assert.are.equals(base.FireResist + 1, output.FireResist)
+		assert.are.equals(base.ColdResist + 1, output.ColdResist)
+		assert.are.equals(base.LightningResist + 1, output.LightningResist)
+		assert.are.equals(base.ChaosResist, output.ChaosResist)
+	end)
+
+	it("Ngamahu / Tasalio / Valako: reduced duration of ailments inflicted on you while you have a Totem", function()
+		local mods = "50% reduced duration of Ignites inflicted on you while you have a Totem\n50% reduced duration of Chill inflicted on you while you have a Totem\n50% reduced duration of Shock inflicted on you while you have a Totem"
+		local base = setMods("")
+		local output = setMods(mods)
+		assert.are.equals(base.SelfIgniteDuration, output.SelfIgniteDuration)
+		output = setMods(mods, { conditionHaveTotem = true })
+		assert.are.equals(base.SelfIgniteDuration / 2, output.SelfIgniteDuration)
+		assert.are.equals(base.SelfChillDuration / 2, output.SelfChillDuration)
+		assert.are.equals(base.SelfShockDuration / 2, output.SelfShockDuration)
+		assert.are.equals(base.SelfFreezeDuration, output.SelfFreezeDuration)
+	end)
 end)
