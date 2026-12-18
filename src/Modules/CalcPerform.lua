@@ -951,6 +951,14 @@ local function doActorMisc(env, actor)
 				end
 			end
 		end
+		if actor == env.enemy and modDB:Flag(nil, "Condition:Maimed") then
+			-- Base Maim (30% reduced Movement Speed, 15% reduced Evasion) is added in calcs.initModDB; scale it by Maim effect
+			local maimInc = enemyDB:Sum("INC", nil, "MaimEffect")
+			if maimInc ~= 0 then
+				modDB:NewMod("MovementSpeed", "INC", -30 * maimInc / 100, "Maim Effect")
+				modDB:NewMod("Evasion", "INC", -15 * maimInc / 100, "Maim Effect")
+			end
+		end
 		if modDB:Flag(nil, "Blind") and not modDB:Flag(nil, "CannotBeBlinded") then
 			if not modDB:Flag(nil, "IgnoreBlindHitChance") then
 				local effect = 1 + modDB:Sum("INC", nil, "BlindEffect", "BuffEffectOnSelf") / 100
