@@ -4995,7 +4995,6 @@ c["5% increased Global Armour, Evasion and Energy Shield"]={{[1]={[1]={type="Glo
 c["5% increased Intelligence"]={{[1]={flags=0,keywordFlags=0,name="Int",type="INC",value=5}},nil}
 c["5% increased Life Regeneration rate"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="INC",value=5}},nil}
 c["5% increased Life and Mana Regeneration Rate for each Minion in your Presence, up to a maximum of 40%"]={{[1]={[1]={limit=40,limitTotal=true,type="Multiplier",var="MinionPresenceCount"},flags=0,keywordFlags=0,name="LifeRegen",type="INC",value=5},[2]={[1]={limit=40,limitTotal=true,type="Multiplier",var="MinionPresenceCount"},flags=0,keywordFlags=0,name="ManaRegen",type="INC",value=5}},nil}
-end)();(function()
 c["5% increased Lightning Damage"]={{[1]={flags=0,keywordFlags=0,name="LightningDamage",type="INC",value=5}},nil}
 c["5% increased Magnitude of Ailments you inflict"]={{[1]={flags=0,keywordFlags=0,name="AilmentMagnitude",type="INC",value=5}},nil}
 c["5% increased Magnitude of Bleeding for each time you have Hit an Enemy Recently, up to 50%"]={{[1]={flags=0,keywordFlags=4194304,name="AilmentMagnitude",type="INC",value=5}},"  for each time you have Hit an Enemy Recently, up to 50% "}
@@ -9985,7 +9984,6 @@ c["Socketed Gems are Supported by Level 25 Elemental Penetration"]={{[1]={[1]={s
 c["Socketed Gems are Supported by Level 29 Added Chaos Damage"]={nil,nil}
 c["Socketed Gems are Supported by Level 30 Added Lightning Damage"]={nil,nil}
 c["Socketed Gems are Supported by Level 30 Cold to Fire"]={nil,nil}
-end)();(function()
 c["Socketed Gems are Supported by Level 30 Faster Attacks"]={nil,nil}
 c["Socketed Gems are Supported by Level 30 Generosity"]={nil,nil}
 c["Socketed Gems are Supported by Level 30 Melee Physical Damage"]={nil,nil}
@@ -9999,13 +9997,13 @@ c["Socketed Gems are supported by Level 1 Multistrike"]={nil,nil}
 c["Socketed Gems are supported by Level 10 Blind"]={nil,nil}
 c["Socketed Gems are supported by Level 10 Chance to Flee"]={nil,nil}
 c["Socketed Gems are supported by Level 10 Life Leech"]={nil,nil}
-end)();(function()
 c["Socketed Gems are supported by Level 15 Life Leech"]={nil,nil}
 c["Socketed Gems are supported by Level 2 Chance to Flee"]={nil,nil}
 c["Socketed Gems are supported by Level 20 Blind"]={nil,nil}
 c["Socketed Gems are supported by Level 30 Blind"]={nil,nil}
 c["Socketed Gems are supported by Level 6 Blind"]={nil,nil}
 c["Socketed Gems fire 4 additional Projectiles"]={nil,"Socketed Gems fire 4 additional Projectiles "}
+end)();(function()
 c["Socketed Gems fire Projectiles in a circle"]={nil,"Socketed Gems fire Projectiles in a circle "}
 c["Socketed Gems fire an additional Projectile"]={nil,"Socketed Gems fire an additional Projectile "}
 c["Socketed Gems have 10% chance to cause Enemies to Flee on Hit"]={{}," to cause Enemies to Flee  "}
