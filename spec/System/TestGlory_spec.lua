@@ -111,4 +111,15 @@ describe("TestGlory", function()
 		-- Using one in the past 6 seconds implies the past 20 seconds
 		assert.are.equals(rage + 15, modDB:Sum("BASE", nil, "MaximumRage"))
 	end)
+
+	it("scales Escalation with the number of different Warcries used Recently", function()
+		recalc("20% increased Damage for each different Warcry you've used Recently")
+		local modDB = build.calcsTab.mainEnv.player.modDB
+		assert.are.equals(0, modDB:Sum("INC", nil, "Damage"))
+		build.configTab.input.multiplierDifferentWarcryUsedRecently = 2
+		recalc()
+		modDB = build.calcsTab.mainEnv.player.modDB
+		assert.are.equals(40, modDB:Sum("INC", nil, "Damage"))
+		assert.is_true(modDB:Flag(nil, "Condition:UsedWarcryRecently"))
+	end)
 end)

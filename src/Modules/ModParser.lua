@@ -2032,6 +2032,7 @@ local modTagList = {
 	["when you warcry"] = { tag = { type = "Condition", var = "UsedWarcryRecently" } },
 	["if you[' ]h?a?ve warcried recently"] = { tag = { type = "Condition", var = "UsedWarcryRecently" } },
 	["for each time you[' ]h?a?ve warcried recently"] = { tag = { type = "Multiplier", var = "WarcryUsedRecently" } },
+	["for each different warcry you[' ]h?a?ve used recently"] = { tag = { type = "Multiplier", var = "DifferentWarcryUsedRecently" } },
 	["if you[' ]h?a?ve used a skill that requires glory in the past 20 seconds"] = { tag = { type = "Condition", var = "UsedGlorySkillInPast20Sec" } },
 	["for each time you[' ]h?a?ve used a skill that requires glory in the past 6 seconds"] = { tag = { type = "Multiplier", var = "GlorySkillUsedPast6Sec" } },
 	["for each time you[' ]h?a?ve used a skill that requires glory in the past 6 seconds, up to (%d+) times"] = function(num) return { tag = { type = "Multiplier", var = "GlorySkillUsedPast6Sec", limit = num } } end,

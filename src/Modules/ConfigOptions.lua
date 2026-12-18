@@ -1575,6 +1575,10 @@ Huge sets the radius to 11.
 	{ var = "multiplierWarcryUsedRecently", type = "count", label = "# of Warcries Used Recently:", defaultPlaceholderState = 1, ifOption = "conditionUsedWarcryRecently", apply = function(val, modList, enemyModList)
 		modList:NewMod("Multiplier:WarcryUsedRecently", "BASE", m_min(val, 100), "Config", { type = "Condition", var = "Combat" }, { type = "Condition", var = "UsedWarcryRecently" } )
 	end },
+	{ var = "multiplierDifferentWarcryUsedRecently", type = "count", label = "# of different Warcries Used Recently:", ifMult = "DifferentWarcryUsedRecently", implyCond = "UsedWarcryRecently", tooltip = "Only different Warcry skills count, so this is at most the number of Warcries in your build.\nThis also implies that you have used a Warcry Recently.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:DifferentWarcryUsedRecently", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+		modList:NewMod("Condition:UsedWarcryRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
 	{ var = "conditionUsedWarcryInPast8Seconds", type = "check", label = "Used a Warcry in the past 8 seconds?", ifCond = "UsedWarcryInPast8Seconds", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:UsedWarcryInPast8Seconds", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
