@@ -1451,6 +1451,9 @@ Huge sets the radius to 11.
 		modList:NewMod("Condition:ParriedRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 		modList:NewMod("Condition:BlockedRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
+	{ var = "conditionNoFragmentsTriggeredRecently", type = "check", label = "No Fragments triggered Recently?", ifCond = "NoFragmentsTriggeredRecently", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:NoFragmentsTriggeredRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
 	{ var = "conditionDodgeRolledRecently", type = "check", label = "Have you Dodge Rolled Recently?", ifCond = "DodgeRolledRecently", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:DodgeRolledRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
