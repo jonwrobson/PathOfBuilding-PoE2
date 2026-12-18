@@ -6215,6 +6215,8 @@ local specialModList = {
 			return { mod("AdditionalCooldownUses", "BASE", num, { type = "SkillType", skillType = skillType }) }
 		else return nil end
 	end,
+	["skills which create fissures have a (%d+)%% chance to create an additional fissure"] = function(num) return { mod("AdditionalFissureChance", "BASE", num, { type = "SkillType", skillType = SkillType.CreatesFissure }) } end,
+	["(%d+)%% surpassing chance to create an additional fissure"] = function(num) return { mod("SurpassingAdditionalFissureChance", "BASE", num, { type = "SkillType", skillType = SkillType.CreatesFissure }) } end,
 	["flameblast starts with (%d+) additional stages"] = function(num) return { mod("Multiplier:FlameblastMinimumStage", "BASE", num, 0, 0, { type = "GlobalEffect", effectType = "Buff", unscalable = true }) } end,
 	["incinerate starts with (%d+) additional stages"] = function(num) return { mod("Multiplier:IncinerateMinimumStage", "BASE", num, 0, 0, { type = "GlobalEffect", effectType = "Buff", unscalable = true }) } end,
 	["%+([%d%.]+) seconds to flameblast and incinerate cooldown"] = function(num) return {

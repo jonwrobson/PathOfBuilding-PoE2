@@ -1429,6 +1429,40 @@ function calcs.offence(env, actor, activeSkill)
 		modDB:NewMod("DPS", "MORE", detonateTwice, "Grenade Activate Twice")
 	end
 
+	-- Additional fissures: "N% chance to create an additional Fissure" caps at 100%, Surpassing Chance can exceed it
+	if activeSkill.skillTypes[SkillType.CreatesFissure] then
+		local chance = m_min(skillModList:Sum("BASE", skillCfg, "AdditionalFissureChance"), 100)
+		local surpassingChance = skillModList:Sum("BASE", skillCfg, "SurpassingAdditionalFissureChance")
+		local count = skillModList:Sum("BASE", skillCfg, "AdditionalFissureCount")
+		local additionalFissures = chance / 100 + surpassingChance / 100 + count
+		if additionalFissures > 0 then
+			output.AdditionalFissures = additionalFissures
+			-- Whether an additional fissure also hits the target is not documented, so it is set in the configuration
+			local hitPercent = m_min(m_max(skillModList:Sum("BASE", skillCfg, "AdditionalFissureHitPercent"), 0), 100)
+			if hitPercent > 0 then
+				output.AdditionalFissureHits = additionalFissures * hitPercent / 100
+				skillModList:NewMod("DPS", "MORE", output.AdditionalFissureHits * 100, "Additional Fissures")
+			end
+			if breakdown then
+				breakdown.AdditionalFissures = { }
+				if chance > 0 then
+					t_insert(breakdown.AdditionalFissures, s_format("%.2f ^8(chance to create an additional fissure)", chance / 100))
+				end
+				if surpassingChance > 0 then
+					t_insert(breakdown.AdditionalFissures, s_format("+ %.2f ^8(surpassing chance to create an additional fissure)", surpassingChance / 100))
+				end
+				if count > 0 then
+					t_insert(breakdown.AdditionalFissures, s_format("+ %g ^8(additional fissures)", count))
+				end
+				t_insert(breakdown.AdditionalFissures, s_format("= %.2f ^8(expected additional fissures per use)", additionalFissures))
+				if output.AdditionalFissureHits then
+					t_insert(breakdown.AdditionalFissures, s_format("x %.2f ^8(portion of additional fissures that hit the target)", hitPercent / 100))
+					t_insert(breakdown.AdditionalFissures, s_format("= %.2f ^8(additional hits per use)", output.AdditionalFissureHits))
+				end
+			end
+		end
+	end
+
 	-- Dual wield DPS multiplier
 	if skillFlags.bothWeaponAttack and skillData.doubleHitsWhenDualWielding then
 		skillModList:NewMod("DPS", "MORE", 100, "Hits with both weapons")
@@ -6739,6 +6773,55 @@ function calcs.offence(env, actor, activeSkill)
 
 		if breakdown and breakdown.SelfHitDamage then
 			breakdown.SelfHitDamage[#breakdown.SelfHitDamage] = nil -- Remove new line at the end
+		end
+	end
+
+	-- Hits from other stat sets of this skill that the selected stat set causes, e.g. Sunder's Shockwaves
+	-- Each stat set is calculated as its own pass, then its hit damage is added as extra hits per use
+	if actor == env.player and not env.statSetPass and activeSkill.activeEffect.srcInstance then
+		local currentIndex = (env.mode == "CALCS" and activeSkill.activeEffect.statSetCalcs or activeSkill.activeEffect.statSet).index
+		for _, value in ipairs(skillModList:List(skillCfg, "StatSetHits")) do
+			local statSetIndex, statSet
+			for index, set in ipairs(activeSkill.activeEffect.grantedEffect.statSets) do
+				if set.label == value.label then
+					statSetIndex, statSet = index, set
+					break
+				end
+			end
+			if statSet and statSetIndex ~= currentIndex and value.count > 0 then
+				local statSetOutput = calcs.buildActiveSkillStatSet(env, activeSkill, statSetIndex)
+				if statSetOutput then
+					local label = statSet.label
+					local addedDPS = (statSetOutput.TotalDPS or 0) * value.count
+					local addedAverage = (statSetOutput.AverageDamage or 0) * value.count
+					output.StatSetHitsDPS = (output.StatSetHitsDPS or 0) + addedDPS
+					output.StatSetHitsAverageDamage = (output.StatSetHitsAverageDamage or 0) + addedAverage
+					if breakdown then
+						breakdown.StatSetHitsDPS = breakdown.StatSetHitsDPS or { }
+						t_insert(breakdown.StatSetHitsDPS, s_format("%s:", label))
+						t_insert(breakdown.StatSetHitsDPS, s_format("%.1f ^8(%s hit DPS)", statSetOutput.TotalDPS or 0, label))
+						t_insert(breakdown.StatSetHitsDPS, s_format("x %g ^8(%s hits per enemy per use)", value.count, label))
+						t_insert(breakdown.StatSetHitsDPS, s_format("= %.1f", addedDPS))
+						breakdown.StatSetHitsAverageDamage = breakdown.StatSetHitsAverageDamage or { }
+						t_insert(breakdown.StatSetHitsAverageDamage, s_format("%s:", label))
+						t_insert(breakdown.StatSetHitsAverageDamage, s_format("%.1f ^8(%s average damage)", statSetOutput.AverageDamage or 0, label))
+						t_insert(breakdown.StatSetHitsAverageDamage, s_format("x %g ^8(%s hits per enemy per use)", value.count, label))
+						t_insert(breakdown.StatSetHitsAverageDamage, s_format("= %.1f", addedAverage))
+					end
+				end
+			end
+		end
+		if output.StatSetHitsDPS then
+			if breakdown then
+				breakdown.TotalDPS = breakdown.TotalDPS or { s_format("%.1f", output.TotalDPS) }
+				t_insert(breakdown.TotalDPS, s_format("+ %.1f ^8(hits from other stat sets)", output.StatSetHitsDPS))
+				t_insert(breakdown.TotalDPS, s_format("= %.1f", output.TotalDPS + output.StatSetHitsDPS))
+				breakdown.AverageDamage = breakdown.AverageDamage or { s_format("%.1f", output.AverageDamage) }
+				t_insert(breakdown.AverageDamage, s_format("+ %.1f ^8(hits from other stat sets)", output.StatSetHitsAverageDamage))
+				t_insert(breakdown.AverageDamage, s_format("= %.1f", output.AverageDamage + output.StatSetHitsAverageDamage))
+			end
+			output.TotalDPS = output.TotalDPS + output.StatSetHitsDPS
+			output.AverageDamage = output.AverageDamage + output.StatSetHitsAverageDamage
 		end
 	end
 

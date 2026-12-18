@@ -633,6 +633,12 @@ local configSettings = {
 	{ var = "stormRainActiveArrows", type = "count", label = "# of Active Arrows:", ifSkill = "Storm Rain of the Conduit", apply = function(val, modList, enemyModList)
 		modList:NewMod("SkillData", "LIST", { key = "activeArrowMultiplier", value = val }, "Config", { type = "SkillName", skillName = "Storm Rain of the Conduit" })
 	end },
+	{ label = "Sunder:", ifSkill = "Sunder" },
+	{ var = "sunderShockwaveHits", type = "float", label = "Shockwave hits per enemy per cast:", ifSkill = "Sunder", tooltip = "Adds the Shockwave stat set's damage to the Wave stat set, as this many Shockwave hits on each enemy per cast.\nShockwaves are released by enemies hit by the Wave and damage other enemies, so a single target takes no Shockwave damage.\nIn a pack, how many Shockwaves hit each enemy depends on how close together the enemies are.\nThe Wave causes Shockwaves from up to 7 enemies in each of its areas. Each Shockwave has a 1.2 metre radius.\nThe default of 0 adds no Shockwave damage.", apply = function(val, modList, enemyModList)
+		if val > 0 then
+			modList:NewMod("StatSetHits", "LIST", { label = "Shockwave", count = val }, "Config", { type = "SkillId", skillId = "SunderPlayer" })
+		end
+	end },
 	{ label = "Summon Companion:", ifSkillFlag = "summonBeast", includeTransfigured = true },
 	{ var = "summonCompanionEnableBuffs", type = "check", defaultState = true, label = "Enable buffs:", ifSkillFlag = "summonBeast", includeTransfigured = true, tooltip = "Enable any buff skills that your Companions have.", apply = function(val, modList, enemyModList)
 		modList:NewMod("SkillData", "LIST", { key = "enable", value = true }, "Config", { type = "SkillType", skillType = SkillType.Buff }, { type = "SkillName", skillName = "Companion", partialMatch = true, summonSkill = true })
@@ -715,6 +721,10 @@ local configSettings = {
 	{ label = "Vortex:", ifSkill = "Vortex of Projection" },
 	{ var = "vortexCastOnFrostbolt", type = "check", label = "Cast on Frostbolt?", ifSkill = "Vortex of Projection", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:CastOnFrostbolt", "FLAG", true, "Config", { type = "SkillName", skillName = "Vortex of Projection" })
+	end },
+	{ label = "Fissure Skills:", ifSkillType = SkillType.CreatesFissure },
+	{ var = "additionalFissureHitPercent", type = "count", label = "% of additional Fissures that hit the target:", ifSkillType = SkillType.CreatesFissure, tooltip = "Skills which create Fissures can create additional Fissures, from \"chance to create an additional Fissure\" and supports such as Upheaval.\nHow many of those additional Fissures also hit the same target is not documented, and depends on the skill and how the Fissures spread out.\nEach additional Fissure that hits the target adds one hit of the skill's damage.\nThe default of 0 adds no damage.", apply = function(val, modList, enemyModList)
+		modList:NewMod("AdditionalFissureHitPercent", "BASE", m_min(val, 100), "Config", { type = "SkillType", skillType = SkillType.CreatesFissure })
 	end },
 	{ label = "Meta Skills:", ifSkillType = SkillType.Meta },
 	{ var = "monsterPower", type = "count", label = "Monster Power:", ifSkillType = SkillType.Meta, defaultPlaceholderState = 20, tooltip = "Meta Skills gain Energy in proportion to the Power of the enemies involved.\nPower is assumed to be 20, the Power of a Unique enemy, but you can override it here.\n\tEach enemy's Power is its base Power multiplied by a rarity coefficient\n\tBase Power is usually between 0.5 and 3, depending on how strong the monster is\n\tThe rarity coefficient is 1, 2 or 5 for Normal, Magic or Rare enemies\n\tUnique enemies always have 20 Power\n\nThe total Power of a full pack is usually also around 15 to 20, but only if you hit every monster in it.", apply = function(val, modList, enemyModList)

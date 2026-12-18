@@ -2398,10 +2398,15 @@ function calcs.initEnv(build, mode, override, specEnv)
 								if activeEffect.corruptLevel then
 									activeEffect.level = m_max(activeEffect.level + activeEffect.corruptLevel, 1)
 								end
+								-- A calculation of another stat set of this gem (calcs.calcSkillStatSet) selects it through the override
+								local statSetOverride = override.statSetIndex and override.statSetIndex[gemInstance]
+								if statSetOverride and not grantedEffect.statSets[statSetOverride] then
+									statSetOverride = nil
+								end
 								if env.mode == "CALCS" then
-									activeEffect.statSetCalcs = { index = calcs.resolveStatSetIndex(grantedEffect, gemInstance.statSetCalcs, grantedEffect.id) }
+									activeEffect.statSetCalcs = { index = statSetOverride or calcs.resolveStatSetIndex(grantedEffect, gemInstance.statSetCalcs, grantedEffect.id) }
 								else
-									activeEffect.statSet = { index = calcs.resolveStatSetIndex(grantedEffect, gemInstance.statSet, grantedEffect.id) }
+									activeEffect.statSet = { index = statSetOverride or calcs.resolveStatSetIndex(grantedEffect, gemInstance.statSet, grantedEffect.id) }
 								end
 								if gemInstance.gemData then
 									local playerItems = env.player.itemList

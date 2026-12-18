@@ -426,6 +426,8 @@ return {
 		{ label = "DPS Multiplier", modName = "DPS" },
 	}, },
 	{ label = "Skill DPS", flag = "triggered", { format = "{1:output:TotalDPS}", { breakdown = "TotalDPS" }, { label = "DPS Multiplier", modName = "DPS", cfg = "skill" }, }, },
+	{ label = "Other Stat Set DPS", flag = "notAverage", haveOutput = "StatSetHitsDPS", { format = "{1:output:StatSetHitsDPS}", { breakdown = "StatSetHitsDPS" }, { modName = "StatSetHits", cfg = "skill" }, }, },
+	{ label = "Other Stat Set Dmg", flag = "showAverage", haveOutput = "StatSetHitsAverageDamage", { format = "{1:output:StatSetHitsAverageDamage}", { breakdown = "StatSetHitsAverageDamage" }, { modName = "StatSetHits", cfg = "skill" }, }, },
 } }
 } },
 { 3, "Warcries", 1, colorCodes.OFFENCE, {{ defaultCollapsed = false, label = "Empowered Stats", data = {
@@ -783,6 +785,7 @@ return {
 	{ label = "Reserve Uptime", haveOutput = "ReserveDurationUptime", { format = "{2:output:ReserveDurationUptime}%", { breakdown = "ReserveDurationUptime" }, }, },
 	{ label = "Sustainable Trauma", haveOutput = "SustainableTrauma", { format = "{0:output:SustainableTrauma}", { breakdown = "SustainableTrauma" }, { modName = { "ExtraTrauma", "RepeatCount", "Duration", "PrimaryDuration", "SecondaryDuration", "DamagingAilmentDuration"}, cfg = "skill" }, }, },
 	{ label = "Detonation Time", haveOutput = "DetonationTime", { format = "{3:output:DetonationTime}s", { breakdown = "DetonationTime" }, { modName = { "DetonationTime" }, cfg = "skill" } }},
+	{ label = "Add. Fissures", haveOutput = "AdditionalFissures", { format = "{2:output:AdditionalFissures}", { breakdown = "AdditionalFissures" }, { modName = { "AdditionalFissureChance", "SurpassingAdditionalFissureChance", "AdditionalFissureCount", "AdditionalFissureHitPercent" }, cfg = "skill" }, }, },
 	{ label = "Repeat Count", haveOutput = "RepeatCount", { format = "{output:Repeats}", { modName = { "RepeatCount" }, cfg = "skill" }, }, },
 	{ label = "Projectile Count", flag = "projectile", { format = "{output:ProjectileCount}", { modName = { "NoAdditionalProjectiles" , "ProjectileCount", "SurpassingProjectileChance", "TwoAdditionalProjectilesChance" }, cfg = "skill" }, }, },
 	{ label = "2 Add. Proj. Chance", haveOutput = "TwoAdditionalProjectiles", { format = "{output:TwoAdditionalProjectiles}%", { modName = { "TwoAdditionalProjectilesChance", "NoAdditionalProjectiles" }, cfg = "skill" }, }, },

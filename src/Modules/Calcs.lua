@@ -504,6 +504,34 @@ function calcs.buildActiveSkill(env, mode, skill, targetUUID, limitedProcessingF
 	ConPrintf("[calcs.buildActiveSkill] Failed to process skill: " .. skill.activeEffect.grantedEffect.name)
 end
 
+-- Calculate another stat set of a skill as the main skill, e.g. a secondary hit that the selected stat set causes.
+-- Returns the output of that pass, or nil if the skill or stat set can't be found.
+function calcs.buildActiveSkillStatSet(env, skill, statSetIndex)
+	local srcInstance = skill.activeEffect.srcInstance
+	if not srcInstance or not skill.activeEffect.grantedEffect.statSets[statSetIndex] then
+		return
+	end
+	local socketGroup = skill.socketGroup
+	local skillOverride = socketGroup and getSocketGroupOverride(env.build, env.override, socketGroup) or copyTable(env.override or { }, true)
+	skillOverride.statSetIndex = { [srcInstance] = statSetIndex }
+	-- CALCULATOR mode, like other side calculations: a MAIN or CALCS environment changes UI state such as the selected socket group
+	local statSetEnv = calcs.initEnv(env.build, "CALCULATOR", skillOverride)
+	statSetEnv.statSetPass = true
+	local uuid = cacheSkillUUID(skill, env)
+	statSetEnv.limitedSkills = copyTable(env.limitedSkills or { }, true)
+	statSetEnv.limitedSkills[uuid] = true
+	local statSetSkill = findActiveSkillInEnv(statSetEnv, skill)
+	if not statSetSkill then
+		return
+	end
+	statSetEnv.player.mainSkill = statSetSkill
+	-- calcs.perform caches its main skill, which would replace the cached results of the selected stat set
+	local cachedData = GlobalCache.cachedData.CALCULATOR[uuid]
+	calcs.perform(statSetEnv, true)
+	GlobalCache.cachedData.CALCULATOR[uuid] = cachedData
+	return statSetEnv.player.output
+end
+
 -- Build output for display in the side bar or calcs tab
 function calcs.buildOutput(build, mode)
 	-- Build output for selected main skill
