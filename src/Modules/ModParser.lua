@@ -1808,6 +1808,8 @@ local modTagList = {
 	["if you have shapeshifted to an animal form recently"] = { tag = { type = "Condition", var = "ShapeshiftToAnimal"} },
 	["if you have shapeshifted to human form recently"] = { tag = { type = "Condition", var = "ShapeshiftToHuman"} },
 	["if you have consumed an elemental infusion recently"] = { tag = { type = "Condition", var = "InfusionConsumedRecently"} },
+	["if you've collected an? (%a+) infusion in the past 8 seconds"] = function(element) return { tag = { type = "Condition", var = "Collected" .. firstToUpper(element) .. "InfusionPast8Sec" } } end,
+	["while affected by an archon buff"] = { tag = { type = "Condition", var = "AffectedByArchonBuff" } },
 	["if used while y?o?u?%s?a?r?e?%s?on low life"] = { tag = { type = "Condition", var = "LowLife" } },
 	["wh[ie][ln]e? y?o?u?%s?a?r?e?%s?on low life"] = { tag = { type = "Condition", var = "LowLife" } },
 	["on reaching low life"] = { tag = { type = "Condition", var = "LowLife" } },

@@ -1374,6 +1374,18 @@ Huge sets the radius to 11.
 	{ var = "conditionInfusionConsumedRecently", type = "check", label = "Infusion consumed recently?", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:InfusionConsumedRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
+	{ var = "conditionCollectedFireInfusionPast8Sec", type = "check", label = "Collected a Fire Infusion in the past 8s?", ifCond = "CollectedFireInfusionPast8Sec", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:CollectedFireInfusionPast8Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionCollectedColdInfusionPast8Sec", type = "check", label = "Collected a Cold Infusion in the past 8s?", ifCond = "CollectedColdInfusionPast8Sec", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:CollectedColdInfusionPast8Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionCollectedLightningInfusionPast8Sec", type = "check", label = "Collected a Lightning Infusion in the past 8s?", ifCond = "CollectedLightningInfusionPast8Sec", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:CollectedLightningInfusionPast8Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionAffectedByArchonBuff", type = "check", label = "Are you affected by an Archon Buff?", ifCond = "AffectedByArchonBuff", tooltip = "Archon Buffs include Elemental Archon and Archon of Undeath.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:AffectedByArchonBuff", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
 	{ var = "conditionInDodgeRoll", type = "check", label = "Are you in dodge roll?", ifCond = "InDodgeRoll", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:InDodgeRoll", "FLAG", true, "Config", { type = "Condition", var = "Combat" }, { type = "Condition", var ="CannotDodgeRoll", neg = true })
 	end },
