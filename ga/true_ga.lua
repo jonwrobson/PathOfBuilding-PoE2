@@ -122,7 +122,10 @@ if WATCH_PID then
 		int GetExitCodeProcess(void* h, unsigned long* code);
 	]])
 	watchHandle = ffiW.C.OpenProcess(0x1000, 0, WATCH_PID) -- PROCESS_QUERY_LIMITED_INFORMATION
-	if watchHandle == nil then watchHandle = nil end
+	if watchHandle == nil then -- NULL cdata: could not open (already gone?) -> don't watch
+		io.stderr:write("[warn] --watch-pid: cannot open process " .. WATCH_PID .. "\n")
+		watchHandle = nil
+	end
 end
 local function watchedProcessGone()
 	if not watchHandle then return false end
@@ -966,10 +969,14 @@ if STATUS then
 		-- save the champion's build (rate limited: building it costs a full PoB calc in this process)
 		if savePending and elapsed - lastSaveT >= 10 then
 			local ok, xml = pcall(bestBuildXML)
+			lastSaveT = elapsed
 			if ok and xml then
-				if pcall(writeFileAtomic, OUT_PATH, xml) then xmlSeq = xmlSeq + 1 end
-			elseif not ok then io.stderr:write("[warn] status save failed: " .. tostring(xml) .. "\n") end
-			lastSaveT, savePending = elapsed, false
+				-- the GUI may be reading the file at this moment; then retry on a later generation
+				if pcall(writeFileAtomic, OUT_PATH, xml) then xmlSeq = xmlSeq + 1; savePending = false end
+			else
+				io.stderr:write("[warn] status save failed: " .. tostring(xml) .. "\n")
+				savePending = false
+			end
 		end
 		history[#history + 1] = best.fitness
 		if #history > 300 then table.remove(history, 1) end

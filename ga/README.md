@@ -28,6 +28,57 @@
 >
 > The sections below describe the older heuristic optimizer `optimizer.lua` (`run.ps1`).
 
+## GA tab in the PoB GUI
+
+The PoB desktop app has a **GA** button in the sidebar (next to *Compare*) that opens the
+*Genetic Algorithm Arena*. From there you can start `true_ga.lua`, watch it, and load the best
+build into PoB.
+
+1. Open any build. The form starts with that build's ascendancy and main skill.
+2. Set **Skill**, **Pop**, **Workers** (one CPU thread each) and **Minutes** (blank or 0 means 400
+   generations), then press **Start GA**. The GA runs as hidden `luajit` processes, so PoB stays
+   responsive and keeps working while the GA runs.
+3. Watch it run:
+   - The progress bar shows generation, evaluations, time and the percentage of valid builds.
+   - In the arena, each distinct build is a fighter. Size shows score (log scale), and colour shows
+     valid or invalid (grey, red outline). The champion sits on the dais wearing a crown.
+     Challengers fight the fighter ranked just above them, new elites get a "NEW!" tag, and a new
+     champion gets a banner, confetti and a screen shake.
+   - Each build gets a made-up gladiator name. The weapon, keystone and stats are in the tooltips
+     and the side panel.
+   - The side panel shows the reigning champion (DPS, defence, life, resistances, how long it has
+     reigned), a chart of the best score, a leaderboard of the top 30 builds with clone counts
+     ("x37" means 37 identical copies in the population), and a hall of fame of past champions.
+4. **Load champion in PoB** loads the current best build as a new, unsaved build, so the normal
+   Tree, Items, Skills and Calcs tabs show it. Your build file on disk is never written. If the
+   current build has unsaved changes, PoB asks before replacing it.
+   - **Auto-load new champions** does this each time the champion changes, at most every 15 s.
+     If you have unsaved changes it pauses and says so; it never discards them.
+5. **Stop** creates a stop file. The GA finishes the current generation, saves the champion and
+   exits, and so do its workers. If it hasn't stopped after 20 s, the button becomes
+   **Force kill**. Closing PoB stops the GA the same way (`--watch-pid`). If you press F5, the
+   tab re-joins a run that is still going.
+
+Each run writes to `out/gui/<date_time>/`: `champion.xml` (with `.code.txt` and
+`.summary.txt` at the end), `progress.csv`, `status.lua` and `ga.log`. **Open run folder**
+opens that folder. The DPS shown in the tab includes the GA's runtime patches (`patches/`,
+such as Aftershock), so PoB's own sidebar can show a lower DPS for the same build.
+
+The tab code is in `pob_ui/GATab.lua`. PoB loads it from `<PoB>/ga` or `../ga` through a small
+hook in `src/Modules/Build.lua`. If neither folder exists, PoB runs exactly as before. The tab
+doesn't load in headless PoB, including the GA's own workers. Set `GA_LUAJIT` to use a
+specific `luajit.exe` (default: `luajit` on PATH).
+
+GA options used by the tab (you can also use them from the command line):
+
+- `--status FILE` writes a small Lua status table every generation, atomically. It also saves
+  the champion to `--out` whenever it improves, at most every 10 s.
+- `--stop-file FILE` stops cleanly when FILE appears. With `--status`, the default is `FILE.stop`.
+- `--watch-pid PID` stops cleanly when process PID exits.
+
+Without these flags, `true_ga.lua` behaves exactly as before.
+
+## Older heuristic optimizer (`optimizer.lua`)
 
 Runs Path of Building (PoE2) headless and uses a genetic algorithm to search for the
 best build for a given ascendancy. Every candidate is scored with PoB's own

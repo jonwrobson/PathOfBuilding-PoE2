@@ -632,6 +632,21 @@ function buildMode:Init(dbFileName, buildName, buildXML, convertBuild, importLin
 
 	self.abortSave = false
 	self:SyncLoadouts()
+
+	-- GA optimizer tab (code lives in <PoB>/ga, or ../ga next to the PoB checkout)
+	self.gaTab = nil
+	for _, gaDir in ipairs({ "../ga", "../../ga" }) do
+		local f = io.open(gaDir .. "/pob_ui/GATab.lua", "r")
+		if f then
+			f:close()
+			local errMsg, gaTab = PLoadModule(gaDir .. "/pob_ui/GATab.lua", self, gaDir)
+			if errMsg then ConPrintf("GA tab failed to load: %s", errMsg) else self.gaTab = gaTab end
+			break
+		end
+	end
+	if self.viewMode == "GA" and not self.gaTab then
+		self.viewMode = "TREE"
+	end
 end
 
 function buildMode:SyncLoadouts(skipBuildPlannerSync)
@@ -1450,6 +1465,11 @@ function buildMode:OnFrame(inputEvents)
 		self.calcsTab:Draw(tabViewPort, inputEvents)
 	elseif self.viewMode == "COMPARE" then
 		self.compareTab:Draw(tabViewPort, inputEvents)
+	elseif self.viewMode == "GA" and self.gaTab then
+		self.gaTab:Draw(tabViewPort, inputEvents)
+	end
+	if self.gaTab then
+		self.gaTab:Poll()
 	end
 
 	-- Draw overlay panes on top of all tab content (last = topmost)
