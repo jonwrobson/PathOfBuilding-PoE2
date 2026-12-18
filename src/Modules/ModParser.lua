@@ -2762,6 +2762,16 @@ local specialModList = {
 		flag("AncestralEmpowerment", { type = "SkillType", skillType = SkillType.Slam }),
 		flag("Condition:AncestrallyBoosted", { type = "SkillType", skillType = SkillType.Slam }),
 	},
+	-- Aftershocks
+	["(%d+)%% surpassing chance for slam skills to cause an aftershock"] = function(num) return { mod("AftershockChance", "BASE", num, { type = "SkillType", skillType = SkillType.Slam }) } end,
+	["(%d+)%% surpassing chance for slam skills you use yourself to cause an aftershock"] = function(num) return { mod("AftershockChance", "BASE", num, { type = "SkillType", skillType = SkillType.Slam }, { type = "SkillType", skillTypeList = { SkillType.UsedByProxy, SkillType.Triggered }, neg = true }) } end,
+	["(%d+)%% surpassing chance for mace slam skills you use yourself to cause an aftershock"] = function(num) return { mod("AftershockChance", "BASE", num, { type = "SkillType", skillType = SkillType.Slam }, { type = "SkillType", skillTypeList = { SkillType.UsedByProxy, SkillType.Triggered }, neg = true }, { type = "Condition", var = "UsingMace" }) } end,
+	["(%d+)%% surpassing chance for shapeshift slam skills you use yourself to cause an aftershock"] = function(num) return { mod("AftershockChance", "BASE", num, { type = "SkillType", skillType = SkillType.Slam }, { type = "SkillType", skillTypeList = { SkillType.UsedByProxy, SkillType.Triggered }, neg = true }, { type = "SkillType", skillType = SkillType.Shapeshift }) } end,
+	["(%d+)%% surpassing chance for empowered slams to cause an aftershock"] = function(num) return { mod("AftershockChance", "BASE", num, { type = "SkillType", skillType = SkillType.Slam }, { type = "Condition", var = "Empowered" }) } end,
+	["slam skills you use yourself cause an additional aftershock"] = { mod("AftershockCount", "BASE", 1, { type = "SkillType", skillType = SkillType.Slam }, { type = "SkillType", skillTypeList = { SkillType.UsedByProxy, SkillType.Triggered }, neg = true }) },
+	["every third slam skill that doesn't create fissures which you use yourself causes (%d+) additional aftershocks ahead and to each side of the initial area"] = function(num) return { mod("AftershockCascade", "BASE", num / 3, { type = "SkillType", skillType = SkillType.Slam }, { type = "SkillType", skillTypeList = { SkillType.UsedByProxy, SkillType.Triggered }, neg = true }, { type = "SkillType", skillType = SkillType.CreatesFissure, neg = true }) } end,
+	-- Tawhoa's Overgrowth: only Slams used by Overgrown Totems
+	["slams have (%d+)%% chance to cause an additional aftershock"] = function(num) return { mod("AdditionalAftershockChance", "BASE", num, { type = "SkillType", skillType = SkillType.Slam }, { type = "SkillType", skillType = SkillType.UsedByTotem }, { type = "Condition", var = "OvergrownTotems" }) } end,
 	-- Leech Related
 	["life leech is instant"] = { mod("InstantLifeLeech", "BASE", 100), },
 	["mana leech is instant"] = { mod("InstantManaLeech", "BASE", 100), },

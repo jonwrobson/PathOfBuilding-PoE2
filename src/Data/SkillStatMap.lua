@@ -2877,6 +2877,45 @@ return function(mod, flag, skill)
 ["slam_aftershock_chance_%"] = {
 	mod("AftershockChance", "BASE", nil)
 },
+-- Reverberate, Aftershock III: the multiplier is set from the attack time in CalcOffence
+["chance_to_aftershock_+%_per_250_ms_attack_time"] = {
+	mod("AftershockChance", "INC", nil, 0, 0, { type = "Multiplier", var = "AftershockAttackTimeQuarterSeconds" })
+},
+-- Tremors: independent chances, stored as expected additional Aftershocks x 100
+["support_slam_chance_for_one_additional_aftershock_%"] = {
+	mod("AdditionalAftershockChance", "BASE", nil)
+},
+["support_slam_chance_for_two_additional_aftershocks_%"] = {
+	mod("AdditionalAftershockChance", "BASE", nil),
+	mult = 2,
+},
+["support_slam_chance_for_three_additional_aftershocks_%"] = {
+	mod("AdditionalAftershockChance", "BASE", nil),
+	mult = 3,
+},
+["active_skill_aftershock_damage_+%_final"] = {
+	mod("AftershockDamage", "MORE", nil)
+},
+["slam_aftershocks_+_if_sprinted_recently"] = {
+	mod("AftershockCount", "BASE", nil, 0, 0, { type = "Condition", var = "SprintedRecently" })
+},
+-- Tectonic Slams
+["number_of_dual_cascade_aftershocks"] = {
+	mod("AftershockCascade", "BASE", nil)
+},
+["aftershock_damage_+%_final_from_support_dual_cascade_aftershocks"] = {
+	mod("AftershockDamage", "MORE", nil)
+},
+["support_dual_cascade_aftershocks_attack_speed_+%_final"] = {
+	mod("Speed", "MORE", nil, ModFlag.Attack)
+},
+-- Seismic Cry: read from the warcry's own mod list when it Empowers a Slam
+["seismic_cry_slam_skill_additional_aftershocks"] = {
+	mod("SeismicCryAftershocks", "BASE", nil)
+},
+["seismic_cry_slam_skill_aftershock_damage_+%_final"] = {
+	mod("SeismicCryAftershockDamage", "BASE", nil)
+},
 -- Final Strike
 ["final_strike_is_ancestrally_boosted"] = {
 	flag("Condition:AncestrallyBoosted", { type = "Condition", var = "FinalStrike" }),

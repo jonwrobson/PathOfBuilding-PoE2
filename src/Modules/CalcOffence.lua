@@ -3766,6 +3766,16 @@ function calcs.offence(env, actor, activeSkill)
 						globalOutput.SeismicCryCooldown = calcSkillCooldown(value.skillModList, value.skillCfg, value.skillData)
 						globalOutput.SeismicCryCastTime = calcWarcryCastTime(value.skillModList, value.skillCfg, value.skillData, actor)
 						globalOutput.SeismicExertsCount = env.modDB:Sum("BASE", nil, "NumSeismicExerts") or 0
+						-- Seismic Cry grants no warcry buff, so CalcPerform never counts its Empowers. It only Empowers Slams
+						-- after it Heavy Stuns an enemy or Hits a Heavy Stunned enemy.
+						local seismicPowerPer = value.skillModList:Sum("BASE", nil, "WarcryPowerPer")
+						if seismicPowerPer > 0 and enemyDB:Flag(nil, "Condition:HeavyStunned") then
+							local seismicEmpowers = m_floor(m_min(warcryPower, value.skillModList:Sum("BASE", nil, "WarcryPowerCap")) / seismicPowerPer)
+							seismicEmpowers = (seismicEmpowers + value.skillModList:Sum("BASE", nil, "ExtraEmpoweredAttacks")) * value.skillModList:More(nil, "ExtraEmpoweredAttacks")
+							globalOutput.SeismicExertsCount = globalOutput.SeismicExertsCount + seismicEmpowers
+						end
+						globalOutput.SeismicCryAftershocks = value.skillModList:Sum("BASE", value.skillCfg, "SeismicCryAftershocks")
+						globalOutput.SeismicCryAftershockDamage = value.skillModList:Sum("BASE", value.skillCfg, "SeismicCryAftershockDamage")
 						local baseUptimeRatio = m_min((globalOutput.SeismicExertsCount / globalOutput.Speed) / (globalOutput.SeismicCryCooldown + globalOutput.SeismicCryCastTime), 1) * 100
 						local storedUses = value.skillData.storedUses or 0 + value.skillModList:Sum("BASE", value.skillCfg, "AdditionalCooldownUses")
 						globalOutput.SeismicUpTimeRatio = m_min(100, baseUptimeRatio * storedUses)
@@ -4234,6 +4244,75 @@ function calcs.offence(env, actor, activeSkill)
 		output.ScaledDamageEffect = output.ScaledDamageEffect * (1 + output.DoubleDamageEffect + output.TripleDamageEffect)
 
 		output.DpsMultiplier = ( skillData.dpsMultiplier or 1 ) * calcLib.mod(skillModList, skillCfg, "DPS")
+		-- Aftershocks: repeats of a Slam Attack's hit. Surpassing chance gives chance / 100 expected Aftershocks.
+		-- Stat sets that already are the Aftershock (Earthquake, Supercharged Slam) don't Aftershock again.
+		local statSetInfo = env.mode == "CALCS" and activeSkill.activeEffect.statSetCalcs or activeSkill.activeEffect.statSet
+		if isAttack and activeSkill.skillTypes[SkillType.Slam] and not (statSetInfo and statSetInfo.statSet and statSetInfo.statSet.label == "Aftershock")
+			and (not env.statSetPass or skillModList:Flag(nil, "AftershockOnStatSetPass")) then
+			skillModList.multipliers["AftershockAttackTimeQuarterSeconds"] = m_floor((globalOutput.Time or 0) / 0.25 + 0.0001)
+			local empoweredCfg = copyTable(cfg, true)
+			empoweredCfg.skillCond = setmetatable({ Empowered = true }, { __index = cfg.skillCond })
+			local chanceMod = calcLib.mod(skillModList, cfg, "AftershockChance")
+			local chance = skillModList:Sum("BASE", cfg, "AftershockChance") * chanceMod
+			local additional = skillModList:Sum("BASE", cfg, "AdditionalAftershockChance") / 100
+			local count = skillModList:Sum("BASE", cfg, "AftershockCount")
+			local cascade = skillModList:Sum("BASE", cfg, "AftershockCascade")
+			local cascadeHit = cascade * m_min(skillModList:Sum("BASE", nil, "AftershockCascadeHitPercent"), 100) / 100
+			local normalCount = chance / 100 + additional + count + cascadeHit
+			-- Seismic Cry: Empowered Slams cause an additional Aftershock, and its quality makes those Aftershocks deal more damage
+			local empoweredRatio = 0
+			local empoweredCount, seismicMore = normalCount, 1
+			if (globalOutput.SeismicUpTimeRatio or 0) > 0 and (globalOutput.SeismicCryAftershocks or 0) > 0 then
+				empoweredRatio = skillModList:Flag(nil, "Condition:WarcryMaxHit") and 1 or globalOutput.SeismicUpTimeRatio / 100
+				local empoweredChance = skillModList:Sum("BASE", empoweredCfg, "AftershockChance") * calcLib.mod(skillModList, empoweredCfg, "AftershockChance")
+				seismicMore = 1 + globalOutput.SeismicCryAftershockDamage / 100
+				empoweredCount = empoweredChance / 100 + additional + count + cascadeHit + globalOutput.SeismicCryAftershocks
+			end
+			local aftershockMore = skillModList:More(cfg, "AftershockDamage")
+			local expected = (1 - empoweredRatio) * normalCount + empoweredRatio * empoweredCount
+			local expectedDamage = ((1 - empoweredRatio) * normalCount + empoweredRatio * empoweredCount * seismicMore) * aftershockMore
+			if expected > 0 then
+				globalOutput.AftershockCount = expected
+				globalOutput.AftershockMultiplier = 1 + expectedDamage
+				output.DpsMultiplier = output.DpsMultiplier * globalOutput.AftershockMultiplier
+				if globalBreakdown then
+					globalBreakdown.AftershockCount = { }
+					if chance > 0 then
+						t_insert(globalBreakdown.AftershockCount, s_format("%g%% ^8(Surpassing chance to cause an Aftershock)", skillModList:Sum("BASE", cfg, "AftershockChance")))
+						if chanceMod ~= 1 then
+							t_insert(globalBreakdown.AftershockCount, s_format("x %.2f ^8(increased chance, %d quarter seconds of attack time)", chanceMod, skillModList.multipliers["AftershockAttackTimeQuarterSeconds"]))
+						end
+						t_insert(globalBreakdown.AftershockCount, s_format("/ 100 = %.3f ^8(expected Aftershocks from Surpassing chance)", chance / 100))
+					end
+					if additional > 0 then
+						t_insert(globalBreakdown.AftershockCount, s_format("+ %.3f ^8(chances for additional Aftershocks)", additional))
+					end
+					if count > 0 then
+						t_insert(globalBreakdown.AftershockCount, s_format("+ %g ^8(additional Aftershocks)", count))
+					end
+					if cascade > 0 then
+						t_insert(globalBreakdown.AftershockCount, s_format("+ %g x %.2f ^8(Aftershocks ahead and to the side x portion that hit the target)", cascade, cascadeHit / cascade))
+					end
+					if empoweredRatio > 0 then
+						t_insert(globalBreakdown.AftershockCount, s_format("= %.3f ^8(per non-Empowered Slam)", normalCount))
+						t_insert(globalBreakdown.AftershockCount, s_format("%.3f ^8(per Seismic Cry Empowered Slam, incl. %g additional)", empoweredCount, globalOutput.SeismicCryAftershocks))
+						t_insert(globalBreakdown.AftershockCount, s_format("x %.2f ^8(Seismic Cry Empowered uptime)", empoweredRatio))
+					end
+					t_insert(globalBreakdown.AftershockCount, s_format("= %.3f ^8(expected Aftershocks per use)", expected))
+					globalBreakdown.AftershockMultiplier = { }
+					if empoweredRatio > 0 and seismicMore ~= 1 then
+						t_insert(globalBreakdown.AftershockMultiplier, s_format("(%.3f x %.2f + %.3f x %.2f x %.2f) ^8(non-Empowered + Empowered x Seismic Cry more damage)", 1 - empoweredRatio, normalCount, empoweredRatio, empoweredCount, seismicMore))
+					else
+						t_insert(globalBreakdown.AftershockMultiplier, s_format("%.3f ^8(expected Aftershocks per use)", expected))
+					end
+					if aftershockMore ~= 1 then
+						t_insert(globalBreakdown.AftershockMultiplier, s_format("x %.2f ^8(more/less Aftershock damage)", aftershockMore))
+					end
+					t_insert(globalBreakdown.AftershockMultiplier, s_format("+ 1 ^8(initial hit)"))
+					t_insert(globalBreakdown.AftershockMultiplier, s_format("= %.3f", globalOutput.AftershockMultiplier))
+				end
+			end
+		end
 		-- Triggered skills that keep hitting for their duration overlap instead of replacing each other
 		if skillData.triggerOverlapsDuration and skillData.triggerRate and globalOutput.Duration then
 			globalOutput.TriggerOverlaps = skillData.triggerRate * globalOutput.Duration

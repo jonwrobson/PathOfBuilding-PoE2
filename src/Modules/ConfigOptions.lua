@@ -752,6 +752,18 @@ local configSettings = {
 	{ var = "conditionEmpowered", type = "check", label = "Is the skill Empowered?", ifCond = "Empowered", tooltip = "Skills can be temporarily Empowered by certain buff skills.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:Empowered", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
+	{ var = "aftershockCascadeHitPercent", type = "count", label = "% of side Aftershocks hitting target:", ifMod = "AftershockCascade", tooltip = "Aftershocks from Tectonic Slams and Mountain Splitter land ahead of and to each side of the initial area, not in it.\nSet the percentage of those Aftershocks that also hit your target. By default none are assumed to.", apply = function(val, modList, enemyModList)
+		modList:NewMod("AftershockCascadeHitPercent", "BASE", m_min(val, 100), "Config", { type = "Condition", var = "Effective" })
+	end },
+	{ var = "conditionOvergrownTotems", type = "check", label = "Are your Totems Overgrown?", ifCond = "OvergrownTotems", tooltip = "Tawhoa's Overgrowth lets your Melee Totems be Overgrown. Check this if your Totems are Overgrown.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:OvergrownTotems", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionSprintedRecently", type = "check", label = "Have you Sprinted Recently?", ifCond = "SprintedRecently", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:SprintedRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "aftershockOnStatSetPass", type = "check", label = "Do Sunder's Shockwaves Aftershock?", ifSkill = "Sunder", tooltip = "Sunder adds the damage of its Shockwaves to the Wave.\nWhether Shockwaves can cause Aftershocks is unknown, so by default they don't.", apply = function(val, modList, enemyModList)
+		modList:NewMod("AftershockOnStatSetPass", "FLAG", true, "Config")
+	end },
 	{ var = "multiplierWoCExpiredDuration", type = "count", label = "% Wave of Conviction duration expired:", ifMod = "WaveOfConvictionDurationDotMulti", apply = function(val, modList, enemyModList)
 		modList:NewMod("Multiplier:WoCDurationExpired", "BASE", m_min(val, 100), "Config", { type = "Condition", var = "Effective" })
 	end },
