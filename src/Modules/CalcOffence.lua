@@ -6663,6 +6663,55 @@ function calcs.offence(env, actor, activeSkill)
 		end
 	end
 
+	-- Hits from other stat sets of this skill that the selected stat set causes, e.g. Sunder's Shockwaves
+	-- Each stat set is calculated as its own pass, then its hit damage is added as extra hits per use
+	if actor == env.player and not env.statSetPass and activeSkill.activeEffect.srcInstance then
+		local currentIndex = (env.mode == "CALCS" and activeSkill.activeEffect.statSetCalcs or activeSkill.activeEffect.statSet).index
+		for _, value in ipairs(skillModList:List(skillCfg, "StatSetHits")) do
+			local statSetIndex, statSet
+			for index, set in ipairs(activeSkill.activeEffect.grantedEffect.statSets) do
+				if set.label == value.label then
+					statSetIndex, statSet = index, set
+					break
+				end
+			end
+			if statSet and statSetIndex ~= currentIndex and value.count > 0 then
+				local statSetOutput = calcs.buildActiveSkillStatSet(env, activeSkill, statSetIndex)
+				if statSetOutput then
+					local label = statSet.label
+					local addedDPS = (statSetOutput.TotalDPS or 0) * value.count
+					local addedAverage = (statSetOutput.AverageDamage or 0) * value.count
+					output.StatSetHitsDPS = (output.StatSetHitsDPS or 0) + addedDPS
+					output.StatSetHitsAverageDamage = (output.StatSetHitsAverageDamage or 0) + addedAverage
+					if breakdown then
+						breakdown.StatSetHitsDPS = breakdown.StatSetHitsDPS or { }
+						t_insert(breakdown.StatSetHitsDPS, s_format("%s:", label))
+						t_insert(breakdown.StatSetHitsDPS, s_format("%.1f ^8(%s hit DPS)", statSetOutput.TotalDPS or 0, label))
+						t_insert(breakdown.StatSetHitsDPS, s_format("x %g ^8(%s hits per enemy per use)", value.count, label))
+						t_insert(breakdown.StatSetHitsDPS, s_format("= %.1f", addedDPS))
+						breakdown.StatSetHitsAverageDamage = breakdown.StatSetHitsAverageDamage or { }
+						t_insert(breakdown.StatSetHitsAverageDamage, s_format("%s:", label))
+						t_insert(breakdown.StatSetHitsAverageDamage, s_format("%.1f ^8(%s average damage)", statSetOutput.AverageDamage or 0, label))
+						t_insert(breakdown.StatSetHitsAverageDamage, s_format("x %g ^8(%s hits per enemy per use)", value.count, label))
+						t_insert(breakdown.StatSetHitsAverageDamage, s_format("= %.1f", addedAverage))
+					end
+				end
+			end
+		end
+		if output.StatSetHitsDPS then
+			if breakdown then
+				breakdown.TotalDPS = breakdown.TotalDPS or { s_format("%.1f", output.TotalDPS) }
+				t_insert(breakdown.TotalDPS, s_format("+ %.1f ^8(hits from other stat sets)", output.StatSetHitsDPS))
+				t_insert(breakdown.TotalDPS, s_format("= %.1f", output.TotalDPS + output.StatSetHitsDPS))
+				breakdown.AverageDamage = breakdown.AverageDamage or { s_format("%.1f", output.AverageDamage) }
+				t_insert(breakdown.AverageDamage, s_format("+ %.1f ^8(hits from other stat sets)", output.StatSetHitsAverageDamage))
+				t_insert(breakdown.AverageDamage, s_format("= %.1f", output.AverageDamage + output.StatSetHitsAverageDamage))
+			end
+			output.TotalDPS = output.TotalDPS + output.StatSetHitsDPS
+			output.AverageDamage = output.AverageDamage + output.StatSetHitsAverageDamage
+		end
+	end
+
 	-- Calculate combined DPS estimate, including DoTs
 	local baseDPS = output[(skillData.showAverage and "AverageDamage") or "TotalDPS"]
 	output.CombinedDPS = baseDPS

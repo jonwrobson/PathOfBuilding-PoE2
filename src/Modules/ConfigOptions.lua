@@ -633,6 +633,12 @@ local configSettings = {
 	{ var = "stormRainActiveArrows", type = "count", label = "# of Active Arrows:", ifSkill = "Storm Rain of the Conduit", apply = function(val, modList, enemyModList)
 		modList:NewMod("SkillData", "LIST", { key = "activeArrowMultiplier", value = val }, "Config", { type = "SkillName", skillName = "Storm Rain of the Conduit" })
 	end },
+	{ label = "Sunder:", ifSkill = "Sunder" },
+	{ var = "sunderShockwaveHits", type = "float", label = "Shockwave hits per enemy per cast:", ifSkill = "Sunder", tooltip = "Adds the Shockwave stat set's damage to the Wave stat set, as this many Shockwave hits on each enemy per cast.\nShockwaves are released by enemies hit by the Wave and damage other enemies, so a single target takes no Shockwave damage.\nIn a pack, how many Shockwaves hit each enemy depends on how close together the enemies are.\nThe Wave causes Shockwaves from up to 7 enemies in each of its areas. Each Shockwave has a 1.2 metre radius.\nThe default of 0 adds no Shockwave damage.", apply = function(val, modList, enemyModList)
+		if val > 0 then
+			modList:NewMod("StatSetHits", "LIST", { label = "Shockwave", count = val }, "Config", { type = "SkillId", skillId = "SunderPlayer" })
+		end
+	end },
 	{ label = "Summon Companion:", ifSkillFlag = "summonBeast", includeTransfigured = true },
 	{ var = "summonCompanionEnableBuffs", type = "check", defaultState = true, label = "Enable buffs:", ifSkillFlag = "summonBeast", includeTransfigured = true, tooltip = "Enable any buff skills that your Companions have.", apply = function(val, modList, enemyModList)
 		modList:NewMod("SkillData", "LIST", { key = "enable", value = true }, "Config", { type = "SkillType", skillType = SkillType.Buff }, { type = "SkillName", skillName = "Companion", partialMatch = true, summonSkill = true })

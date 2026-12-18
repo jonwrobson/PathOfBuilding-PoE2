@@ -417,6 +417,8 @@ return {
 		{ label = "DPS Multiplier", modName = "DPS" },
 	}, },
 	{ label = "Skill DPS", flag = "triggered", { format = "{1:output:TotalDPS}", { breakdown = "TotalDPS" }, { label = "DPS Multiplier", modName = "DPS", cfg = "skill" }, }, },
+	{ label = "Other Stat Set DPS", flag = "notAverage", haveOutput = "StatSetHitsDPS", { format = "{1:output:StatSetHitsDPS}", { breakdown = "StatSetHitsDPS" }, { modName = "StatSetHits", cfg = "skill" }, }, },
+	{ label = "Other Stat Set Dmg", flag = "showAverage", haveOutput = "StatSetHitsAverageDamage", { format = "{1:output:StatSetHitsAverageDamage}", { breakdown = "StatSetHitsAverageDamage" }, { modName = "StatSetHits", cfg = "skill" }, }, },
 } }
 } },
 { 3, "Warcries", 1, colorCodes.OFFENCE, {{ defaultCollapsed = false, label = "Empowered Stats", data = {
