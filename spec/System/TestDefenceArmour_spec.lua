@@ -156,4 +156,29 @@ describe("TestDefenceArmour", function()
 		assert.are.equals(base.SelfShockDuration / 2, output.SelfShockDuration)
 		assert.are.equals(base.SelfFreezeDuration, output.SelfFreezeDuration)
 	end)
+
+	it("Adaptive Skin: maximum resistances of each element you have been Hit with Recently", function()
+		local mods = "+200% to all Elemental Resistances\n+1% to Maximum Resistances of each Elemental Damage Type you have been Hit with Recently"
+		local base = setMods(mods)
+		local output = setMods(mods, { conditionHitByFireDamageRecently = true })
+		assert.are.equals(base.FireResist + 1, output.FireResist)
+		assert.are.equals(base.ColdResist, output.ColdResist)
+	end)
+
+	it("Towering Shield: increased Block chance if you've Blocked a Hit with a Blocking Skill Recently", function()
+		local mods = "+20% to Block chance\n25% increased Chance to Block if you've Blocked a Hit with a Blocking Skill Recently"
+		local base = setMods(mods)
+		local output = setMods(mods, { conditionActiveBlockedRecently = true })
+		assert.is_true(output.BlockChance > base.BlockChance)
+	end)
+
+	it("Defensive Styles: life loss prevented per Rage, up to a maximum", function()
+		local mods = "Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose that much Life over 4 seconds"
+		setMods(mods)
+		local modDB = build.calcsTab.mainEnv.player.modDB
+		modDB.multipliers["Rage"] = 40
+		assert.are.equals(20, modDB:Sum("BASE", nil, "LifeLossPrevented"))
+		modDB.multipliers["Rage"] = 200
+		assert.are.equals(50, modDB:Sum("BASE", nil, "LifeLossPrevented"))
+	end)
 end)

@@ -2007,6 +2007,7 @@ local modTagList = {
 	["if you[' ]h?a?ve blocked recently"] = { tag = { type = "Condition", var = "BlockedRecently" } },
 	["if you[' ]h?a?ve successfully parried recently"] = { tag = { type = "Condition", var = "ParriedRecently" } },
 	["if you[' ]h?a?ve blocked with active block recently"] = { tag = { type = "Condition", var = "ActiveBlockedRecently" } },
+	["if you[' ]h?a?ve blocked a hit with a blocking skill recently"] = { tag = { type = "Condition", var = "ActiveBlockedRecently" } },
 	["if you haven't blocked recently"] = { tag = { type = "Condition", var = "BlockedRecently", neg = true } },
 	["if you[' ]h?a?ve blocked an attack recently"] = { tag = { type = "Condition", var = "BlockedAttackRecently" } },
 	["if you[' ]h?a?ve blocked attack damage recently"] = { tag = { type = "Condition", var = "BlockedAttackRecently" } },
@@ -2953,6 +2954,7 @@ local specialModList = {
 	["bleeding you inflict on cursed targets is aggravated"] = { mod("EnemyModifier", "LIST", { mod = flag("Condition:BleedAggravated", { type = "Condition", var = "Cursed" }) }) },
 	["critical hits ignore monster armour"] = { flag("IgnoreEnemyArmour", { type = "Condition", var = "CriticalStrike" }) },
 	["(%d+)%% of life loss from hits is prevented, then that much life is lost over 4 seconds instead"] = function(num) return { mod("LifeLossPrevented", "BASE", num) } end,
+	["prevent ([%d%.]+)%% of life loss from hits per rage, up to a maximum of (%d+)%%, then lose that much life over 4 seconds"] = function(num, _, limit) return { mod("LifeLossPrevented", "BASE", num, { type = "Multiplier", var = "Rage", limit = tonumber(limit), limitTotal = true }) } end,
 	-- Champion
 	["cannot be stunned while you have fortify"] = { flag("StunImmune", { type = "Condition", var = "Fortified" }) },
 	["cannot be stunned while fortified"] = { flag("StunImmune", { type = "Condition", var = "Fortified" }) },
@@ -3041,6 +3043,11 @@ local specialModList = {
 		mod("FireDamage", "INC", num, { type = "Condition", var = "HitByFireDamageRecently" }),
 		mod("ColdDamage", "INC", num, { type = "Condition", var = "HitByColdDamageRecently" }),
 		mod("LightningDamage", "INC", num, { type = "Condition", var = "HitByLightningDamageRecently" }),
+	} end,
+	["%+(%d+)%% to maximum resistances of each elemental damage type you have been hit with recently"] = function(num) return {
+		mod("FireResistMax", "BASE", num, { type = "Condition", var = "HitByFireDamageRecently" }),
+		mod("ColdResistMax", "BASE", num, { type = "Condition", var = "HitByColdDamageRecently" }),
+		mod("LightningResistMax", "BASE", num, { type = "Condition", var = "HitByLightningDamageRecently" }),
 	} end,
 	["for each element you've been hit by damage of recently, (%d+)%% reduced damage taken of that element"] = function(num) return {
 		mod("FireDamageTaken", "INC", -num, { type = "Condition", var = "HitByFireDamageRecently" }),
