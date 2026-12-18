@@ -1122,6 +1122,9 @@ Huge sets the radius to 11.
 	{ var = "multiplierMinionsInPresence", type = "count", label = "# of Minions in your Presence:", ifMult = "MinionPresenceCount", tooltip = "Use this to override the count if you do not have all your minions summoned", apply = function(val, modList, enemyModList)
 		modList:NewMod("Multiplier:MinionPresenceCount", "OVERRIDE", val, "Config", { type = "Condition", var = "Combat" })
 	end },
+	{ var = "multiplierUndeadMinion", type = "count", label = "# of Undead Minions (if not maximum):", ifMult = "UndeadMinion", tooltip = "Use this to override the count if you do not have all your Undead Minions summoned", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:UndeadMinion", "OVERRIDE", val, "Config", { type = "Condition", var = "Combat" })
+	end },
 	{ var = "conditionOnConsecratedGround", type = "check", label = "Are you on Consecrated Ground?", tooltip = "In addition to allowing any 'while on Consecrated Ground' modifiers to apply,\nConsecrated Ground grants 5% ^xE05030Life ^7Regeneration to players and allies.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:OnConsecratedGround", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 		modList:NewMod("MinionModifier", "LIST", { mod = modLib.createMod("Condition:OnConsecratedGround", "FLAG", true, "Config", { type = "Condition", var = "Combat" }) })
@@ -1247,6 +1250,9 @@ Huge sets the radius to 11.
 	end },
 	{ var = "conditionNonCritRecently", type = "check", label = "Have you dealt a Non-Crit Recently?", ifCond = "NonCritRecently", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:NonCritRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "multiplierSpellCritRecently", type = "count", label = "# of Spell Critical Hits dealt Recently:", ifMult = "SpellCritRecently", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:SpellCritRecently", "BASE", val, "Config", { type = "Condition", var = "Combat" })
 	end },
 	{ var = "LostNonVaalBuffRecently", type = "check", label = "Lost a Non-Vaal Guard Skill buff recently?", ifCond = "LostNonVaalBuffRecently", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:LostNonVaalBuffRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
@@ -1383,9 +1389,6 @@ Huge sets the radius to 11.
 	{ var = "conditionCollectedLightningInfusionPast8Sec", type = "check", label = "Collected a Lightning Infusion in the past 8s?", ifCond = "CollectedLightningInfusionPast8Sec", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:CollectedLightningInfusionPast8Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
-	{ var = "conditionAffectedByArchonBuff", type = "check", label = "Are you affected by an Archon Buff?", ifCond = "AffectedByArchonBuff", tooltip = "Archon Buffs include Elemental Archon and Archon of Undeath.", apply = function(val, modList, enemyModList)
-		modList:NewMod("Condition:AffectedByArchonBuff", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
-	end },
 	{ var = "conditionInDodgeRoll", type = "check", label = "Are you in dodge roll?", ifCond = "InDodgeRoll", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:InDodgeRoll", "FLAG", true, "Config", { type = "Condition", var = "Combat" }, { type = "Condition", var ="CannotDodgeRoll", neg = true })
 	end },
@@ -1462,6 +1465,12 @@ Huge sets the radius to 11.
 	{ var = "conditionParriedRecently", type = "check", label = "Have you Parried Recently?", ifCond = "ParriedRecently", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:ParriedRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 		modList:NewMod("Condition:BlockedRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionAffectedByArchonBuff", type = "check", label = "Are you affected by an Archon Buff?", ifCond = "AffectedByArchonBuff", tooltip = "Archon Buffs include Elemental Archon and Archon of Chayula.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:AffectedByArchonBuff", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionNoFragmentsTriggeredRecently", type = "check", label = "No Fragments triggered Recently?", ifCond = "NoFragmentsTriggeredRecently", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:NoFragmentsTriggeredRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
 	{ var = "conditionDodgeRolledRecently", type = "check", label = "Have you Dodge Rolled Recently?", ifCond = "DodgeRolledRecently", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:DodgeRolledRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })

@@ -4176,6 +4176,11 @@ function calcs.offence(env, actor, activeSkill)
 			elseif baseCritFromParentMainHand then
 				baseCrit = actor.parent.weaponData1 and actor.parent.weaponData1.CritChance or baseCrit
 			end
+			local baseCritMax = skillModList:Override(cfg, "CritChanceBaseMax")
+			local baseCritCapped = baseCritMax and baseCrit > baseCritMax
+			if baseCritCapped then
+				baseCrit = baseCritMax
+			end
 
 			if critOverride == 100 then
 				output.PreEffectiveCritChance = 100
@@ -4249,6 +4254,9 @@ function calcs.offence(env, actor, activeSkill)
 				if breakdown and output.CritChance ~= baseCrit then
 					breakdown.CritChance = { }
 					local baseCritFromMainHandStr = baseCritFromMainHand and " from main weapon" or baseCritFromParentMainHand and " from parent main weapon" or ""
+					if baseCritCapped then
+						baseCritFromMainHandStr = baseCritFromMainHandStr .. ", capped at " .. baseCritMax .. "%"
+					end
 					if base ~= 0 then
 						t_insert(breakdown.CritChance, s_format("(%g + %g) ^8(base%s)", baseCrit, base, baseCritFromMainHandStr))
 					else
@@ -4651,7 +4659,7 @@ function calcs.offence(env, actor, activeSkill)
 					or ((damageType == "Lightning" or damageType == "Cold" or damageType == "Fire") and skillModList:Flag(skillCfg, "ElementalLuckHits")) then
 						damageTypeLuckyChance = 1
 					else
-						damageTypeLuckyChance = m_min(skillModList:Sum("BASE", skillCfg, damageType.."LuckyHitsChance", "LuckyHitsChance"), 100) / 100
+						damageTypeLuckyChance = m_min(skillModList:Sum("BASE", skillCfg, damageType.."LuckyHitsChance", "LuckyHitsChance") + (pass == 1 and skillModList:Sum("BASE", skillCfg, "CritLuckyChance") or 0), 100) / 100
 					end
 					damageTypeHitAvgNotLucky = (damageTypeHitMin / 2 + damageTypeHitMax / 2)
 					damageTypeHitAvgLucky = (damageTypeHitMin / 3 + 2 * damageTypeHitMax / 3)
