@@ -2732,6 +2732,20 @@ local specialModList = {
 	["defend with (%d+)%% of armour while you have energy shield"] = function(num) return {
 		mod("ArmourDefense", "MAX", num - 100, { type = "Condition", var = "HaveEnergyShield" }),
 	} end,
+	-- These only apply to some enemy Hits. CalcDefence weights them by the share of Hits they apply to, following the Armour calculation mode
+	-- (the ArmourMax tags only make that Configuration option show up)
+	["defend with (%d+)%% of armour against critical hits"] = function(num) return {
+		mod("ArmourDefenseVsCrits", "MAX", num - 100, { type = "Condition", var = "ArmourMax" }),
+		mod("ArmourDefenseVsCrits", "MAX", num - 100, { type = "Condition", var = "ArmourMax", neg = true }),
+	} end,
+	["defend with (%d+)%% of armour against projectile attacks"] = function(num) return {
+		mod("ArmourDefenseVsProjectileAttacks", "MAX", num - 100, { type = "Condition", var = "ArmourMax" }),
+		mod("ArmourDefenseVsProjectileAttacks", "MAX", num - 100, { type = "Condition", var = "ArmourMax", neg = true }),
+	} end,
+	["defend with (%d+)%% of armour against hits from enemies that are further than 6m away"] = function(num) return {
+		mod("ArmourDefenseVsDistantHits", "MAX", num - 100, { type = "Condition", var = "ArmourMax" }),
+		mod("ArmourDefenseVsDistantHits", "MAX", num - 100, { type = "Condition", var = "ArmourMax", neg = true }),
+	} end,
 	["(%d+)%% increased armour and energy shield from equipped body armour if equipped helmet, gloves and boots all have armour and energy shield"] = function(num) return {
 		mod("Body ArmourESAndArmour", "INC", num,
 			{ type = "StatThreshold", stat = "ArmourOnGloves", threshold = 1},

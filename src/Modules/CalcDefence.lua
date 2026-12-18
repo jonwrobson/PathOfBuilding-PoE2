@@ -2252,6 +2252,51 @@ function calcs.buildDefenceEstimations(env, actor)
 			enemyCritChance = enemyCritChance / 100 * enemyCritChance
 		end
 		output["EnemyCritChance"] = enemyCritChance
+		-- Defend with more Armour against only some enemy Hits (Blade Catcher, Projectile Bulwark, Impenetrable Shell)
+		-- Each applies to a share of Hits; the Armour calculation mode decides how a share below 100% counts, as for "chance to Defend with X% of Armour"
+		output.EnemyHitArmourDefense = output.ArmourDefense
+		local partialArmourDefense = { }
+		for _, partial in ipairs({
+			{ modName = "ArmourDefenseVsCrits", label = "Critical Hits", share = enemyCritChance },
+			{ modName = "ArmourDefenseVsProjectileAttacks", label = "Projectile Attacks", share = (damageCategoryConfig == "Projectile" and 100) or ((damageCategoryConfig == "Melee" or damageCategoryConfig == "Spell" or damageCategoryConfig == "SpellProjectile") and 0) or (env.configInput.enemyProjectileAttackHitPercent or 0) },
+			{ modName = "ArmourDefenseVsDistantHits", label = "Hits from further than 6m", share = damageCategoryConfig == "Melee" and 0 or (env.configInput.enemyDistantHitPercent or 0) },
+		}) do
+			local value = (modDB:Max(nil, partial.modName) or 0) / 100
+			if value > output.ArmourDefense then
+				local share = m_max(m_min(partial.share, 100), 0) / 100
+				if modDB:Flag(nil, "Condition:ArmourMax") then
+					share = share > 0 and 1 or 0
+				elseif not modDB:Flag(nil, "Condition:ArmourAvg") then
+					share = m_floor(share)
+				end
+				t_insert(partialArmourDefense, { value = value, share = share, rawShare = m_max(m_min(partial.share, 100), 0), label = partial.label })
+			end
+		end
+		if partialArmourDefense[1] then
+			-- The shares are treated as independent; each Hit uses the highest Armour Defense that applies to it
+			local average = 0
+			for combo = 0, 2 ^ #partialArmourDefense - 1 do
+				local comboChance, comboValue = 1, output.ArmourDefense
+				for i, partial in ipairs(partialArmourDefense) do
+					if m_floor(combo / 2 ^ (i - 1)) % 2 == 1 then
+						comboChance = comboChance * partial.share
+						comboValue = m_max(comboValue, partial.value)
+					else
+						comboChance = comboChance * (1 - partial.share)
+					end
+				end
+				average = average + comboChance * comboValue
+			end
+			output.EnemyHitArmourDefense = average
+			output.EnemyHitRawArmourDefense = (1 + average) * 100
+			if breakdown then
+				breakdown.EnemyHitRawArmourDefense = { s_format("%d%% ^8(Armour Defense against all Hits)", (1 + output.ArmourDefense) * 100) }
+				for _, partial in ipairs(partialArmourDefense) do
+					t_insert(breakdown.EnemyHitRawArmourDefense, s_format("%d%% ^8against %s: %.1f%% of Hits, counted as %d%% by the Armour calculation mode", (1 + partial.value) * 100, partial.label, partial.rawShare, partial.share * 100))
+				end
+				t_insert(breakdown.EnemyHitRawArmourDefense, s_format("= %.1f%% ^8(average, using the highest Armour Defense that applies to each Hit)", output.EnemyHitRawArmourDefense))
+			end
+		end
 		local enemyCritDamage = m_max(((env.configInput["enemyCritDamage"] or env.configPlaceholder["enemyCritDamage"] or 0) + enemyDB:Sum("BASE", nil, "CritMultiplier")) * (1 + enemyDB:Sum("INC", { flags = ModFlag.Hit }, "CritMultiplier") / 100), 0)
 		output["EnemyCritEffect"] = 1 + enemyCritChance / 100 * (enemyCritDamage / 100) * (1 - output.CritExtraDamageReduction / 100)
 		local enemyCfg = {keywordFlags = NOT64(KeywordFlag.MatchAll)} -- Match all keywordFlags parameter for enemy min-max damage mods
@@ -2526,7 +2571,7 @@ function calcs.buildDefenceEstimations(env, actor)
 		if isElemental[damageType] and not modDB:Flag(nil, "ArmourDoesNotApplyToElementalDamageTaken") then
 			percentOfArmourApplies = percentOfArmourApplies + modDB:Sum("BASE", nil, "ArmourAppliesToElementalDamageTaken")
 		end
-		local effectiveAppliedArmour = (output.Armour * percentOfArmourApplies / 100) * (1 + output.ArmourDefense)
+		local effectiveAppliedArmour = (output.Armour * percentOfArmourApplies / 100) * (1 + (output.EnemyHitArmourDefense or output.ArmourDefense))
 		local effectiveArmourFromArmour = effectiveAppliedArmour;
 		local effectiveArmourFromOther = { }
 		local percentOfEvasionApplies = (not modDB:Flag(nil, "EvasionDoesNotApplyTo"..damageType.."DamageTaken") and modDB:Sum("BASE", nil, "EvasionAppliesTo"..damageType.."DamageTaken") or 0)
@@ -2574,6 +2619,9 @@ function calcs.buildDefenceEstimations(env, actor)
 		if breakdown then
 			breakdown[damageType.."DamageReduction"] = { }
 			if armourReduct ~= 0 then
+				if output.EnemyHitRawArmourDefense and percentOfArmourApplies > 0 then
+					t_insert(breakdown[damageType.."DamageReduction"], s_format("Average Armour Defense against enemy Hits: %.1f%%", output.EnemyHitRawArmourDefense))
+				end
 				if (percentOfArmourApplies ~= (damageType == "Physical" and 100 or 0)) and (percentOfArmourApplies > 0) then
 					t_insert(breakdown[damageType.."DamageReduction"], s_format("%d%% percent of Armour applies", percentOfArmourApplies))
 					t_insert(breakdown[damageType.."DamageReduction"], s_format("Armour contributing to reduction: %d", effectiveArmourFromArmour))
