@@ -1248,6 +1248,9 @@ Huge sets the radius to 11.
 	{ var = "conditionNonCritRecently", type = "check", label = "Have you dealt a Non-Crit Recently?", ifCond = "NonCritRecently", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:NonCritRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
+	{ var = "multiplierSpellCritRecently", type = "count", label = "# of Spell Critical Hits dealt Recently:", ifMult = "SpellCritRecently", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:SpellCritRecently", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+	end },
 	{ var = "LostNonVaalBuffRecently", type = "check", label = "Lost a Non-Vaal Guard Skill buff recently?", ifCond = "LostNonVaalBuffRecently", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:LostNonVaalBuffRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },

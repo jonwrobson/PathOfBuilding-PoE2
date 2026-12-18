@@ -2829,7 +2829,7 @@ function calcs.perform(env, skipEHP)
 				modDB:NewMod("WitherChaosHitEffectStack", "MAX", effect)
 			end
 		end
-		if activeSkill.skillModList:Flag(nil, "ApplyCriticalWeakness") then
+		if activeSkill.skillModList:Flag(activeSkill.skillCfg, "ApplyCriticalWeakness") then
 			modDB:NewMod("ApplyCriticalWeakness", "FLAG", true)
 		end
 		if activeSkill.skillModList:Flag(nil, "CanParry") then
