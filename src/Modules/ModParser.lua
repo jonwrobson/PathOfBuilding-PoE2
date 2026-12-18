@@ -929,6 +929,7 @@ local modNameList = {
 	["when you reload a crossbow to be immediate"] = "InstantReloadChance",
 	["to not expend ammunition"] = "ChanceToNotConsumeAmmo",
 	["second to base energy shield recharge delay"] = "EnergyShieldRechargeFaster",
+	["seconds to base energy shield recharge delay"] = "EnergyShieldRechargeFaster",
 	["culling strike threshold"] = "CullPercent",
 	-- Flask and Charm modifiers
 	["effect"] = "LocalEffect",
@@ -1661,6 +1662,7 @@ local modTagList = {
 	["per (%d+) t?o?t?a?l? ?(i?t?e?m? ?)armour on equipped armour items"] = function(num) return { tag = { type = "PerStat", stat = "ArmourOnAllArmourItems", div = num } } end,
 	["per (%d+) (i?t?e?m? ?)energy shield on equipped armour items"] = function(num) return { tag = { type = "PerStat", stat = "EnergyShieldOnAllArmourItems", div = num } } end,
 	["for every (%d+) (i?t?e?m? ?)energy shield on equipped body armour"] = function(num) return { tag = { type = "PerStat", stat = "EnergyShieldOnBody Armour", div = num } } end,
+	["per (%d+) missing energy shield"] = function(num) return { tagList = { { type = "PerStat", stat = "MissingEnergyShield", div = num }, { type = "Condition", var = "UseCurrentEnergyShield" } } } end,
 	["per (%d+) (i?t?e?m? ?)energy shield on equipped body armour"] = function(num) return { tag = { type = "PerStat", stat = "EnergyShieldOnBody Armour", div = num } } end,
 	["per (%d+) (i?t?e?m? ?)armour and evasion r?a?t?i?n?g? ?on equipped body armour"] = function(num) return { tag = { type = "PerStat", statList = { "ArmourOnBody Armour", "EvasionOnBody Armour" }, div = num } } end,
 	["per (%d+) (i?t?e?m? ?)armour on equipped shield"] = function(num) return { tagList = { { type = "PerStat", stat = "ArmourOnWeapon 2", div = num }, { type = "Condition", var = "UsingShield" } } } end,
@@ -1817,6 +1819,8 @@ local modTagList = {
 	["if you have shapeshifted to an animal form recently"] = { tag = { type = "Condition", var = "ShapeshiftToAnimal"} },
 	["if you have shapeshifted to human form recently"] = { tag = { type = "Condition", var = "ShapeshiftToHuman"} },
 	["if you have consumed an elemental infusion recently"] = { tag = { type = "Condition", var = "InfusionConsumedRecently"} },
+	["if you've collected an? (%a+) infusion in the past 8 seconds"] = function(element) return { tag = { type = "Condition", var = "Collected" .. firstToUpper(element) .. "InfusionPast8Sec" } } end,
+	["while affected by an archon buff"] = { tag = { type = "Condition", var = "AffectedByArchonBuff" } },
 	["if used while y?o?u?%s?a?r?e?%s?on low life"] = { tag = { type = "Condition", var = "LowLife" } },
 	["wh[ie][ln]e? y?o?u?%s?a?r?e?%s?on low life"] = { tag = { type = "Condition", var = "LowLife" } },
 	["on reaching low life"] = { tag = { type = "Condition", var = "LowLife" } },
@@ -2436,6 +2440,7 @@ local specialModList = {
 		flag("Condition:CanGainRage"),
 	} end,
 	["(%w+) recovery from regeneration is not applied"] = function(_, type) return { flag("UnaffectedBy" .. firstToUpper(type) .. "Regen") } end,
+	["you cannot recover energy shield from regeneration"] = { flag("UnaffectedByEnergyShieldRegen") },
 	["(%w+) recovery from non%-instant leech is not applied"] = function(_, type) return { flag("UnaffectedByNonInstant" .. firstToUpper(type) .. "Leech") } end,
 	["modifiers to chance to suppress spell damage instead apply to chance to dodge spell hits at 50%% of their value"] = {
 		flag("ConvertSpellSuppressionToSpellDodge"),
@@ -2624,6 +2629,17 @@ local specialModList = {
 		mod("FireEnergyShieldBypass", "BASE", num),
 		mod("ChaosEnergyShieldBypass", "BASE", num),
 	} end,
+	-- The Unleashed: uses the current Energy Shield percentage from the Configuration tab
+	["(%d+)%% of damage taken from hits bypasses energy shield if energy shield is below half"] = function(num)
+		local tags = { { type = "Condition", var = "UseCurrentEnergyShield" }, { type = "MultiplierThreshold", var = "CurrentEnergyShield", threshold = 49, upper = true } }
+		return {
+			mod("PhysicalEnergyShieldBypass", "BASE", num, unpack(tags)),
+			mod("LightningEnergyShieldBypass", "BASE", num, unpack(tags)),
+			mod("ColdEnergyShieldBypass", "BASE", num, unpack(tags)),
+			mod("FireEnergyShieldBypass", "BASE", num, unpack(tags)),
+			mod("ChaosEnergyShieldBypass", "BASE", num, unpack(tags)),
+		}
+	end,
 	["auras from your skills do not affect allies"] = { flag("SelfAuraSkillsCannotAffectAllies") },
 	["auras from your skills have (%d+)%% more effect on you"] = function(num) return { mod("SkillAuraEffectOnSelf", "MORE", num) } end,
 	["auras from your skills have (%d+)%% increased effect on you"] = function(num) return { mod("SkillAuraEffectOnSelf", "INC", num) } end,
@@ -3677,6 +3693,7 @@ local specialModList = {
 	["gain life from leech instantly from hits with this weapon"] = { mod("InstantLifeLeech", "BASE", 100, { type = "Condition", var = "{Hand}Attack" }, { type = "SkillType", skillType = SkillType.Attack }) },
 	["(%d+)%% of leech from hits with this weapon is instant per enemy power"] = function(num) return { mod("InstantLifeLeech", "BASE", num, nil, ModFlag.Hit, { type = "Condition", var = "{Hand}Attack" }, { type = "SkillType", skillType = SkillType.Attack }, { type = "Multiplier", var = "EnemyPower"}) } end,
 	["instant recovery"] = {  mod("FlaskInstantRecovery", "BASE", 100) },
+	["life recovery from flasks is instant"] = { mod("LifeFlaskInstantRecovery", "BASE", 100) },
 	["life flasks used while on low life apply recovery instantly"] = { mod("LifeFlaskInstantRecovery", "BASE", 100, { type = "Condition", var = "LowLife" }) },
 	["mana flasks used while on low mana apply recovery instantly"] = { mod("ManaFlaskInstantRecovery", "BASE", 100, { type = "Condition", var = "LowMana" }) },
 	["(%d+)%% of recovery applied instantly"] = function(num) return { mod("FlaskInstantRecovery", "BASE", num) } end,
@@ -4360,6 +4377,7 @@ local specialModList = {
 	["gain deflection rating equal to (%d+)%% of evasion rating"] = function(num) return { mod("EvasionGainAsDeflection", "BASE", num) } end,
 	["gain deflection rating equal to (%d+)%% of armour"] = function(num) return { mod("ArmourGainAsDeflection", "BASE", num) } end,
 	["prevent %+(%d+)%% of damage from deflected hits"] = function(num) return { mod("DeflectEffect", "BASE", num) } end,
+	["prevent %+(%d+)%% of damage from deflected critical hits"] = function(num) return { mod("DeflectEffectVsCrits", "BASE", num) } end,
 	["chance to deflect is lucky"] = { flag("DeflectIsLucky") },
 	["chance to deflect is lucky while on low life"] = { flag("DeflectIsLucky", { type = "Condition", var = "LowLife" }), },
 	["y?o?u?r? ?chance to suppress spell damage is lucky"] = { flag("SpellSuppressionChanceIsLucky") },
@@ -5302,6 +5320,8 @@ local specialModList = {
 	["cannot block spell damage"] = { flag("CannotBlockSpells") },
 	["monsters cannot block your attacks"] = { mod("EnemyModifier", "LIST", { mod = flag("CannotBlockAttacks") }) },
 	["damage t?a?k?e?n? from blocked hits cannot bypass energy shield"] = { flag("BlockedDamageDoesntBypassES", { type = "Condition", var = "EVBypass", neg = true }) },
+	["damage over time bypasses your energy shield"] = { flag("DamageOverTimeBypassesEnergyShield") },
+	["damage over time cannot bypass your energy shield"] = { flag("DamageOverTimeCannotBypassEnergyShield") },
 	["damage t?a?k?e?n? from unblocked hits always bypasses energy shield"] = { flag("UnblockedDamageDoesBypassES", { type = "Condition", var = "EVBypass", neg = true }) },
 	["recover (%d+) life when you block"] = function(num) return { mod("LifeOnBlock", "BASE", num) } end,
 	["recover (%d+) runic ward when you block"] = function(num) return { mod("WardOnBlock", "BASE", num) } end,

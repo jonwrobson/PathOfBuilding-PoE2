@@ -154,7 +154,7 @@ local configSettings = {
 	{ var = "conditionHaveEnergyShield", type = "check", label = "Do you always have ^x88FFFFEnergy Shield?", ifCond = "HaveEnergyShield", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:HaveEnergyShield", "FLAG", true, "Config")
 	end },
-	{ var = "multiplierCurrentEnergyShield", type = "count", label = "Current ^x88FFFFEnergy Shield^7 percentage:", ifCond = "UseCurrentEnergyShield", defaultPlaceholderState = 100, tooltip = "Used in calculations for ^xAF6025Silks of Veneration^7 and ^xAF6025The Mutable Star^7.\nOverflowed ^x88FFFFEnergy Shield^7 is allowed, up to 150%.", apply = function(val, modList, enemyModList)
+	{ var = "multiplierCurrentEnergyShield", type = "count", label = "Current ^x88FFFFEnergy Shield^7 percentage:", ifCond = "UseCurrentEnergyShield", defaultPlaceholderState = 100, tooltip = "Used in calculations for ^xAF6025Silks of Veneration^7, ^xAF6025The Mutable Star^7, ^xAF6025The Unleashed^7 (below half)\nand ^xAF6025Forgotten Warden^7 (missing ^x88FFFFEnergy Shield^7).\nOverflowed ^x88FFFFEnergy Shield^7 is allowed, up to 150%.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:UseCurrentEnergyShield", "FLAG", true, "Config")
 		modList:NewMod("Multiplier:CurrentEnergyShield", "BASE", val, "Config")
 	end },
@@ -1373,6 +1373,18 @@ Huge sets the radius to 11.
 	end },
 	{ var = "conditionInfusionConsumedRecently", type = "check", label = "Infusion consumed recently?", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:InfusionConsumedRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionCollectedFireInfusionPast8Sec", type = "check", label = "Collected a Fire Infusion in the past 8s?", ifCond = "CollectedFireInfusionPast8Sec", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:CollectedFireInfusionPast8Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionCollectedColdInfusionPast8Sec", type = "check", label = "Collected a Cold Infusion in the past 8s?", ifCond = "CollectedColdInfusionPast8Sec", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:CollectedColdInfusionPast8Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionCollectedLightningInfusionPast8Sec", type = "check", label = "Collected a Lightning Infusion in the past 8s?", ifCond = "CollectedLightningInfusionPast8Sec", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:CollectedLightningInfusionPast8Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionAffectedByArchonBuff", type = "check", label = "Are you affected by an Archon Buff?", ifCond = "AffectedByArchonBuff", tooltip = "Archon Buffs include Elemental Archon and Archon of Undeath.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:AffectedByArchonBuff", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
 	{ var = "conditionInDodgeRoll", type = "check", label = "Are you in dodge roll?", ifCond = "InDodgeRoll", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:InDodgeRoll", "FLAG", true, "Config", { type = "Condition", var = "Combat" }, { type = "Condition", var ="CannotDodgeRoll", neg = true })

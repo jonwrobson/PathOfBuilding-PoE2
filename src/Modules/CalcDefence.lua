@@ -1461,6 +1461,10 @@ function calcs.defence(env, actor)
 		if modDB:Flag(nil, "CannotHaveES") then
 			output.EnergyShield = 0
 		end
+		-- Missing Energy Shield, from the current Energy Shield percentage on the Configuration tab
+		if modDB:Flag(nil, "Condition:UseCurrentEnergyShield") then
+			output.MissingEnergyShield = m_floor(output.EnergyShield * (1 - m_max(m_min(modDB:GetMultiplier("CurrentEnergyShield"), 100), 0) / 100))
+		end
 
 		output.Armour = m_max(round(output.Armour), 0)
 		output.ArmourDefense = (modDB:Max(nil, "ArmourDefense") or 0) / 100
@@ -2252,6 +2256,19 @@ function calcs.buildDefenceEstimations(env, actor)
 			enemyCritChance = enemyCritChance / 100 * enemyCritChance
 		end
 		output["EnemyCritChance"] = enemyCritChance
+		-- Prevent +X% of Damage from Deflected Critical Hits (Brush Off): averaged over the enemy Hits that are Critical Hits
+		local deflectEffectVsCrits = modDB:Sum("BASE", nil, "DeflectEffectVsCrits")
+		if deflectEffectVsCrits ~= 0 then
+			local baseDeflectEffect = output.DeflectEffect
+			output.DeflectEffect = m_min(m_max(baseDeflectEffect + deflectEffectVsCrits * enemyCritChance / 100, 0), 100)
+			if breakdown then
+				breakdown.DeflectEffect = {
+					s_format("%d%% ^8(against all Hits)", baseDeflectEffect),
+					s_format("+ %d%% x %.1f%% ^8(against Critical Hits, x enemy critical hit chance)", deflectEffectVsCrits, enemyCritChance),
+					s_format("= %.1f%% ^8(average)", output.DeflectEffect),
+				}
+			end
+		end
 		-- Defend with more Armour against only some enemy Hits (Blade Catcher, Projectile Bulwark, Impenetrable Shell)
 		-- Each applies to a share of Hits; the Armour calculation mode decides how a share below 100% counts, as for "chance to Defend with X% of Armour"
 		output.EnemyHitArmourDefense = output.ArmourDefense
@@ -2974,6 +2991,12 @@ function calcs.buildDefenceEstimations(env, actor)
 			end
 		end
 		output[damageType.."EnergyShieldBypass"] = m_max(m_min(output[damageType.."EnergyShieldBypass"], 100), 0)
+		-- Damage over Time bypasses / cannot bypass your Energy Shield
+		output[damageType.."DotEnergyShieldBypass"] = (modDB:Flag(nil, "DamageOverTimeCannotBypassEnergyShield") and 0) or (modDB:Flag(nil, "DamageOverTimeBypassesEnergyShield") and 100) or output[damageType.."EnergyShieldBypass"]
+		if damageCategoryConfig == "DamageOverTime" then
+			output[damageType.."EnergyShieldBypass"] = output[damageType.."DotEnergyShieldBypass"]
+			output.AnyBypass = output.AnyBypass or output[damageType.."EnergyShieldBypass"] ~= 0
+		end
 		output.MinimumBypass = m_min(output.MinimumBypass, output[damageType.."EnergyShieldBypass"])
 	end
 
@@ -4012,12 +4035,12 @@ function calcs.buildDefenceEstimations(env, actor)
 					if output.EnergyShieldRegenRecovery > 0 then
 						if modDB:Flag(nil, "EnergyShieldProtectsMana") then
 							lifeDegen = output[damageType.."BuildDegen"] * (1 - takenFromMana / 100)
-							energyShieldDegen = output[damageType.."BuildDegen"] * (1 - output[damageType.."EnergyShieldBypass"] / 100) * (takenFromMana / 100)
+							energyShieldDegen = output[damageType.."BuildDegen"] * (1 - output[damageType.."DotEnergyShieldBypass"] / 100) * (takenFromMana / 100)
 						else
-							lifeDegen = output[damageType.."BuildDegen"] * (output[damageType.."EnergyShieldBypass"] / 100) * (1 - takenFromMana / 100)
-							energyShieldDegen = output[damageType.."BuildDegen"] * (1 - output[damageType.."EnergyShieldBypass"] / 100)
+							lifeDegen = output[damageType.."BuildDegen"] * (output[damageType.."DotEnergyShieldBypass"] / 100) * (1 - takenFromMana / 100)
+							energyShieldDegen = output[damageType.."BuildDegen"] * (1 - output[damageType.."DotEnergyShieldBypass"] / 100)
 						end
-						manaDegen = output[damageType.."BuildDegen"] * (output[damageType.."EnergyShieldBypass"] / 100) * (takenFromMana / 100)
+						manaDegen = output[damageType.."BuildDegen"] * (output[damageType.."DotEnergyShieldBypass"] / 100) * (takenFromMana / 100)
 					else
 						lifeDegen = output[damageType.."BuildDegen"] * (1 - takenFromMana / 100)
 						manaDegen = output[damageType.."BuildDegen"] * (takenFromMana / 100)
@@ -4257,12 +4280,12 @@ function calcs.buildDefenceEstimations(env, actor)
 						if output.EnergyShieldRegenRecovery > 0 then
 							if modDB:Flag(nil, "EnergyShieldProtectsMana") then
 								lifeDegen = typeDegen * (1 - takenFromMana / 100)
-								energyShieldDegen = typeDegen * (1 - output[damageType.."EnergyShieldBypass"] / 100) * (takenFromMana / 100)
+								energyShieldDegen = typeDegen * (1 - output[damageType.."DotEnergyShieldBypass"] / 100) * (takenFromMana / 100)
 							else
-								lifeDegen = typeDegen * (output[damageType.."EnergyShieldBypass"] / 100) * (1 - takenFromMana / 100)
-								energyShieldDegen = typeDegen * (1 - output[damageType.."EnergyShieldBypass"] / 100)
+								lifeDegen = typeDegen * (output[damageType.."DotEnergyShieldBypass"] / 100) * (1 - takenFromMana / 100)
+								energyShieldDegen = typeDegen * (1 - output[damageType.."DotEnergyShieldBypass"] / 100)
 							end
-							manaDegen = typeDegen * (output[damageType.."EnergyShieldBypass"] / 100) * (takenFromMana / 100)
+							manaDegen = typeDegen * (output[damageType.."DotEnergyShieldBypass"] / 100) * (takenFromMana / 100)
 						else
 							lifeDegen = typeDegen * (1 - takenFromMana / 100)
 							manaDegen = typeDegen * (takenFromMana / 100)

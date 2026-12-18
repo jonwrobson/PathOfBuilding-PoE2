@@ -2049,7 +2049,7 @@ return {
 	{ label = "Eva. as Deflection", { format = "{0:mod:1}%", { modName = "EvasionGainAsDeflection", modType = "BASE" }, }, },
 	{ label = "Arm. as Deflection", { format = "{0:mod:1}%", { modName = "ArmourGainAsDeflection", modType = "BASE" }, }, },
 	{ label = "Deflection Rating", { format = "{0:output:DeflectionRating}", { modName = "DeflectionRating" }, }, },
-	{ label = "Deflect Effect", { format = "{0:output:DeflectEffect}%", { modName = "DeflectEffect" }, }, },
+	{ label = "Deflect Effect", { format = "{0:output:DeflectEffect}%", { breakdown = "DeflectEffect" }, { modName = { "DeflectEffect", "DeflectEffectVsCrits" } }, }, },
 	{ label = "Deflect Chance", { format = "{0:output:DeflectChance}%",
 		{ breakdown = "DeflectChance" },
 		{ label = "Player modifiers", modName = { "DeflectChance" } },
