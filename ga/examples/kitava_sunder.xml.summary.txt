@@ -1,0 +1,109 @@
+Warrior / Smith of Kitava, level 90  (canonical GA, seed 42, 400200 evaluations)
+VALID   DPS 432.2k TotalEHP 55.5k Life 3099 Res 75/75/75/75
+
+Skill: Sunder
+  + Rapid Attacks II
+  + Zerphi's Infamy
+  + Bleed II
+  + Concentrated Area
+  + Poison II
+
+Equipment:
+  Weapon 1     Runeforged Wooden Club
+               258% increased Physical Damage
+               Adds 39 to 66 Physical Damage
+               +199 to Accuracy Rating
+               +4 to Level of all Melee Skills
+               66% increased Critical Hit Chance
+               30% Surpassing chance for Slam Skills you use yourself to cause an Aftershock
+  Weapon 2     Runeforged Mammoth Targe
+               28% increased Block chance
+               +124 to Armour
+               +116 to Evasion Rating
+               110% increased Armour and Evasion
+               +33 to Strength
+               +17% to Chaos Resistance
+               +50% of Armour also applies to Elemental Damage
+  Helmet       Imperial Greathelm
+               +221 to Armour
+               100% increased Armour
+               +179 to maximum Life
+               34% increased Critical Hit Chance
+               +33 to Strength
+               +43% of Armour also applies to Elemental Damage
+  Body Armour  (normal) Runeforged Ornate Plate
+  Gloves       Runeforged Signet Cuffs
+               100% increased Armour and Energy Shield
+               Adds 19 to 32 Physical Damage to Attacks
+               +159 to maximum Life
+               +2 to Level of all Melee Skills
+               16% increased Attack Speed
+               +40% of Armour also applies to Elemental Damage
+  Boots        Runeforged Blacksteel Sabatons
+               +85 to Armour
+               +78 to Evasion Rating
+               99% increased Armour and Evasion
+               +159 to maximum Life
+               +33 to Strength
+               +26% to Chaos Resistance
+               +42% of Armour also applies to Elemental Damage
+  Amulet       Stellar Amulet
+               50% increased Evasion Rating
+               +159 to maximum Life
+               6% increased maximum Life
+               +2 to Level of all Melee Skills
+               34% increased Critical Hit Chance
+               +24 to all Attributes
+  Ring 1       Two-Stone Ring
+               Adds 19 to 32 Physical Damage to Attacks
+               Adds 29 to 45 Fire damage to Attacks
+               +139 to maximum Life
+               +13 to all Attributes
+               +16% to all Elemental Resistances
+               +44% to Fire Resistance
+  Ring 2       Golden Hoop
+               Adds 19 to 32 Physical Damage to Attacks
+               +226 to Evasion Rating
+               +139 to maximum Life
+               +33 to Strength
+               +15% to all Elemental Resistances
+               +42% to Fire Resistance
+  Belt         Mageblood, Utility Belt
+
+Ascendancy:
+  Strength
+  Fire Damage
+  Coal Stoker
+  Melee Damage
+  Heat of the Forge
+  Fire Resistance
+  Fire Resistance
+  Forged in Flame
+
+Notables / keystones:
+  Beef
+  Blade Catcher
+  Blood Rush
+  Brutal
+  Burning Strikes
+  Clawed Hammer
+  Crushing Verdict
+  Defender's Resolve
+  Devastation
+  Giants Bellow
+  Heavy Armour
+  Impair
+  Lasting Trauma
+  Made to Last
+  Nimble Strength
+  Overwhelming Strike
+  Polished Iron
+  Reaving
+  Relentless
+  Smash
+  Split the Earth
+  Sturdy Metal
+  Unstoppable Barrier
+  Vigilance
+
+PoB check: DPS 432.2k (avg hit 112.8k)  TotalEHP 55.5k  Life 3099  Res 75/75/75/75
