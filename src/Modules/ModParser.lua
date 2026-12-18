@@ -3538,6 +3538,12 @@ local specialModList = {
 	["%+(%d+) to limit for elemental skills"] = function(num) return {
 		mod("AdditionalCooldownUses", "BASE", num, { type = "SkillType", skillTypeList = { SkillType.Cold, SkillType.Fire, SkillType.Lightning }})
 	} end,
+	["%+(%d+) to limit for (%a+) skills"] = function(num, _, skillType)
+		local skillTypeMap = { fire = SkillType.Fire, cold = SkillType.Cold, lightning = SkillType.Lightning, chaos = SkillType.Chaos, physical = SkillType.Physical }
+		if skillTypeMap[skillType] then
+			return { mod("AdditionalCooldownUses", "BASE", num, { type = "SkillType", skillType = skillTypeMap[skillType] }) }
+		end
+	end,
 	-- Monk - Chayula
 	["base maximum nightguard is (%d+)"] = function(num) return { flag("PlayerHasNightguard"), mod("Nightguard", "BASE", num) } end,
 	["removes all spirit"] = { mod("Spirit", "OVERRIDE", 0) },
