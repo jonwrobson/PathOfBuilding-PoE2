@@ -1457,6 +1457,9 @@ Huge sets the radius to 11.
 		modList:NewMod("Condition:ParriedRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 		modList:NewMod("Condition:BlockedRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
+	{ var = "conditionAffectedByArchonBuff", type = "check", label = "Are you affected by an Archon Buff?", ifCond = "AffectedByArchonBuff", tooltip = "Archon Buffs include Elemental Archon and Archon of Chayula.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:AffectedByArchonBuff", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
 	{ var = "conditionNoFragmentsTriggeredRecently", type = "check", label = "No Fragments triggered Recently?", ifCond = "NoFragmentsTriggeredRecently", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:NoFragmentsTriggeredRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
