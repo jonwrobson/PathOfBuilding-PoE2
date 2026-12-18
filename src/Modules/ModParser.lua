@@ -7296,6 +7296,22 @@ local jewelOtherFuncs = {
 			end
 		end
 	end,
+	["(%d+)%% reduced Effect of Small Passive Skills in Radius$"] = function(num)
+		return function(node, out, data)
+			if node and node.type == "Normal" and not node.isAttribute then
+				out:NewMod("JewelSmallPassiveSkillEffect", "INC", -tonumber(num), data.modSource, { type = "GlobalEffect", effectType = "Global", unscalable = true })
+				out[#out].parsedLine = num.."% reduced Effect"
+			end
+		end
+	end,
+	["(%d+)%% reduced Effect of Notable Passive Skills in Radius$"] = function(num)
+		return function(node, out, data)
+			if node and node.type == "Notable" then
+				out:NewMod("JewelNotablePassiveSkillEffect", "INC", -tonumber(num), data.modSource, { type = "GlobalEffect", effectType = "Global", unscalable = true })
+				out[#out].parsedLine = num.."% reduced Effect"
+			end
+		end
+	end,
 	["^(%w+) Passive Skills in Radius also grant (.*)$"] = function(passiveType, mod)
 		return function(node, out, data)
 			if node and (node.type == firstToUpper(passiveType) or (node.type == "Normal" and not node.isAttribute and firstToUpper(passiveType) == "Small")) then
