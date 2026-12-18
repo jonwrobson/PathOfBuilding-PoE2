@@ -1570,6 +1570,9 @@ function calcs.perform(env, skipEHP)
 				env.player.modDB:NewMod("Multiplier:MinionPresenceCount", "BASE", output[activeSkill.minion.minionData.limit], "Config", { type = "Condition", var = "Combat" })
 				minionCount[activeSkill.minion.minionData.limit] = true
 				t_insert(minionCount, activeSkill.minion.minionData.limit)
+				if activeSkill.skillTypes[SkillType.CreatesUndeadMinion] then
+					env.player.modDB:NewMod("Multiplier:UndeadMinion", "BASE", output[activeSkill.minion.minionData.limit], "Config", { type = "Condition", var = "Combat" })
+				end
 			end
 			if modDB:Flag(nil, "UmbralWell") then --todo get buffs from file
 				local variantId = activeSkill.activeEffect.gemData.variantId
