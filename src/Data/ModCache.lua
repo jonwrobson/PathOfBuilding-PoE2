@@ -203,17 +203,14 @@ c["+1% to Maximum Chaos Resistance"]={{[1]={flags=0,keywordFlags=0,name="ChaosRe
 c["+1% to Maximum Cold Resistance"]={{[1]={flags=0,keywordFlags=0,name="ColdResistMax",type="BASE",value=1}},nil}
 c["+1% to Maximum Cold Resistance per 3 Blue Support Gems Socketed"]={{[1]={[1]={div=3,type="Multiplier",var="BlueSupportGems"},flags=0,keywordFlags=0,name="ColdResistMax",type="BASE",value=1}},nil}
 c["+1% to Maximum Cold Resistance while Shapeshifted"]={{[1]={[1]={type="Condition",var="Shapeshifted"},flags=0,keywordFlags=0,name="ColdResistMax",type="BASE",value=1}},nil}
-c["+1% to Maximum Elemental Resistances while you have a Totem"]={{[1]={[1]={type="Condition",var="HaveTotem"},flags=0,keywordFlags=0,name="ElementalResist",type="BASE",value=1}}," Maximum   "}
-c["+1% to Maximum Elemental Resistances while you have a Totem +10% to Cold Resistance while you have a Totem"]={{[1]={[1]={type="Condition",var="HaveTotem"},[2]={type="Condition",var="HaveTotem"},flags=0,keywordFlags=0,name="ElementalResist",type="BASE",value=1}}," Maximum   +10% to Cold Resistance  "}
-c["+1% to Maximum Elemental Resistances while you have a Totem +10% to Cold Resistance while you have a Totem +10% to Fire Resistance while you have a Totem"]={{[1]={[1]={type="Condition",var="HaveTotem"},[2]={type="Condition",var="HaveTotem"},flags=0,keywordFlags=16384,name="ElementalResist",type="BASE",value=1}}," Maximum   +10% to Cold Resistance  +10% to Fire Resistance while you have a  "}
-c["+1% to Maximum Elemental Resistances while you have a Totem +10% to Cold Resistance while you have a Totem +10% to Fire Resistance while you have a Totem +10% to Lightning Resistance while you have a Totem"]={{[1]={[1]={type="Condition",var="HaveTotem"},[2]={type="Condition",var="HaveTotem"},flags=0,keywordFlags=16384,name="ElementalResist",type="BASE",value=1}}," Maximum   +10% to Cold Resistance  +10% to Fire Resistance while you have a  +10% to Lightning Resistance while you have a Totem "}
+c["+1% to Maximum Elemental Resistances while you have a Totem"]={{[1]={[1]={type="Condition",var="HaveTotem"},flags=0,keywordFlags=0,name="ElementalResistMax",type="BASE",value=1}},nil}
 c["+1% to Maximum Fire Resistance"]={{[1]={flags=0,keywordFlags=0,name="FireResistMax",type="BASE",value=1}},nil}
 c["+1% to Maximum Fire Resistance per 3 Red Support Gems Socketed"]={{[1]={[1]={div=3,type="Multiplier",var="RedSupportGems"},flags=0,keywordFlags=0,name="FireResistMax",type="BASE",value=1}},nil}
 c["+1% to Maximum Fire Resistance while Shapeshifted"]={{[1]={[1]={type="Condition",var="Shapeshifted"},flags=0,keywordFlags=0,name="FireResistMax",type="BASE",value=1}},nil}
 c["+1% to Maximum Lightning Resistance"]={{[1]={flags=0,keywordFlags=0,name="LightningResistMax",type="BASE",value=1}},nil}
 c["+1% to Maximum Lightning Resistance per 3 Green Support Gems Socketed"]={{[1]={[1]={div=3,type="Multiplier",var="GreenSupportGems"},flags=0,keywordFlags=0,name="LightningResistMax",type="BASE",value=1}},nil}
 c["+1% to Maximum Lightning Resistance while Shapeshifted"]={{[1]={[1]={type="Condition",var="Shapeshifted"},flags=0,keywordFlags=0,name="LightningResistMax",type="BASE",value=1}},nil}
-c["+1% to Maximum Resistances of each Elemental Damage Type you have been Hit with Recently"]={{[1]={flags=0,keywordFlags=0,name="ElementalDamage",type="BASE",value=1}}," Maximum Resistances of each  Type you have been Hit with Recently "}
+c["+1% to Maximum Resistances of each Elemental Damage Type you have been Hit with Recently"]={{[1]={[1]={type="Condition",var="HitByFireDamageRecently"},flags=0,keywordFlags=0,name="FireResistMax",type="BASE",value=1},[2]={[1]={type="Condition",var="HitByColdDamageRecently"},flags=0,keywordFlags=0,name="ColdResistMax",type="BASE",value=1},[3]={[1]={type="Condition",var="HitByLightningDamageRecently"},flags=0,keywordFlags=0,name="LightningResistMax",type="BASE",value=1}},nil}
 c["+1% to all Maximum Elemental Resistances"]={{[1]={flags=0,keywordFlags=0,name="ElementalResistMax",type="BASE",value=1}},nil}
 c["+1% to all Maximum Elemental Resistances if you have at"]={{[1]={flags=0,keywordFlags=0,name="ElementalResistMax",type="BASE",value=1}},"  if you have at "}
 c["+1% to all Maximum Elemental Resistances if you have at least 5 Red, Green and Blue Support Gems Socketed"]={{[1]={[1]={threshold=5,type="MultiplierThreshold",var="RedSupportGems"},[2]={threshold=5,type="MultiplierThreshold",var="GreenSupportGems"},[3]={threshold=5,type="MultiplierThreshold",var="BlueSupportGems"},flags=0,keywordFlags=0,name="ElementalResistMax",type="BASE",value=1}},nil}
@@ -3733,8 +3730,7 @@ c["25% increased Block Recovery"]={{[1]={flags=0,keywordFlags=0,name="BlockRecov
 c["25% increased Block chance"]={{[1]={flags=0,keywordFlags=0,name="BlockChance",type="INC",value=25}},nil}
 c["25% increased Bolt Speed"]={{[1]={flags=67108864,keywordFlags=0,name="ProjectileSpeed",type="INC",value=25}},nil}
 c["25% increased Cast Speed"]={{[1]={flags=16,keywordFlags=0,name="Speed",type="INC",value=25}},nil}
-c["25% increased Chance to Block if you've Blocked a Hit with a Blocking Skill Recently"]={{[1]={flags=0,keywordFlags=0,name="BlockChance",type="INC",value=25}},"  if you've Blocked a Hit with a Blocking Skill Recently "}
-c["25% increased Chance to Block if you've Blocked a Hit with a Blocking Skill Recently 50% increased Armour, Evasion and Energy Shield from Equipped Shield"]={{[1]={[1]={slotName="Weapon 2",type="SlotName"},[2]={type="Condition",var="UsingShield"},flags=0,keywordFlags=0,name="BlockChance",type="INC",value=25}},"  if you've Blocked a Hit with a Blocking Skill Recently 50% increased Armour, Evasion and Energy Shield  "}
+c["25% increased Chance to Block if you've Blocked a Hit with a Blocking Skill Recently"]={{[1]={[1]={type="Condition",var="ActiveBlockedRecently"},flags=0,keywordFlags=0,name="BlockChance",type="INC",value=25}},nil}
 c["25% increased Chaos Damage"]={{[1]={flags=0,keywordFlags=0,name="ChaosDamage",type="INC",value=25}},nil}
 c["25% increased Charm Charges gained"]={{[1]={flags=0,keywordFlags=0,name="CharmChargesGained",type="INC",value=25}},nil}
 c["25% increased Chill Duration on Enemies"]={{[1]={flags=0,keywordFlags=0,name="EnemyChillDuration",type="INC",value=25}},nil}
@@ -5004,6 +5000,7 @@ c["5% increased Lightning Damage"]={{[1]={flags=0,keywordFlags=0,name="Lightning
 end)();(function()
 c["5% increased Magnitude of Ailments you inflict"]={{[1]={flags=0,keywordFlags=0,name="AilmentMagnitude",type="INC",value=5}},nil}
 c["5% increased Magnitude of Bleeding for each time you have Hit an Enemy Recently, up to 50%"]={{[1]={flags=0,keywordFlags=4194304,name="AilmentMagnitude",type="INC",value=5}},"  for each time you have Hit an Enemy Recently, up to 50% "}
+end)();(function()
 c["5% increased Mana Regeneration Rate"]={{[1]={flags=0,keywordFlags=0,name="ManaRegen",type="INC",value=5}},nil}
 c["5% increased Maximum Life if you have at least 10 Red Support Gems Socketed"]={{[1]={[1]={threshold=10,type="MultiplierThreshold",var="RedSupportGems"},flags=0,keywordFlags=0,name="Life",type="INC",value=5}},nil}
 c["5% increased Maximum Life per Socket filled"]={{[1]={[1]={type="Multiplier",var="RunesSocketedIn{SlotName}"},flags=0,keywordFlags=0,name="Life",type="INC",value=5}},nil}
@@ -5124,7 +5121,7 @@ c["50% increased Armour while Bleeding"]={{[1]={[1]={type="Condition",var="Bleed
 c["50% increased Armour while Ignited"]={{[1]={[1]={type="Condition",var="Ignited"},flags=0,keywordFlags=0,name="Armour",type="INC",value=50}},nil}
 c["50% increased Armour, Evasion and Energy Shield from Equipped Shield"]={{[1]={[1]={slotName="Weapon 2",type="SlotName"},[2]={type="Condition",var="UsingShield"},flags=0,keywordFlags=0,name="Armour",type="INC",value=50},[2]={[1]={slotName="Weapon 2",type="SlotName"},[2]={type="Condition",var="UsingShield"},flags=0,keywordFlags=0,name="Evasion",type="INC",value=50},[3]={[1]={slotName="Weapon 2",type="SlotName"},[2]={type="Condition",var="UsingShield"},flags=0,keywordFlags=0,name="EnergyShield",type="INC",value=50}},nil}
 c["50% increased Attack Damage"]={{[1]={flags=1,keywordFlags=0,name="Damage",type="INC",value=50}},nil}
-c["50% increased Attack Damage if you've Blocked a Hit with a Blocking Skill Recently"]={{[1]={flags=1,keywordFlags=0,name="Damage",type="INC",value=50}},"  if you've Blocked a Hit with a Blocking Skill Recently "}
+c["50% increased Attack Damage if you've Blocked a Hit with a Blocking Skill Recently"]={{[1]={[1]={type="Condition",var="ActiveBlockedRecently"},flags=1,keywordFlags=0,name="Damage",type="INC",value=50}},nil}
 c["50% increased Attack Damage while moving"]={{[1]={[1]={type="Condition",var="Moving"},flags=1,keywordFlags=0,name="Damage",type="INC",value=50}},nil}
 c["50% increased Attack Speed"]={{[1]={flags=1,keywordFlags=0,name="Speed",type="INC",value=50}},nil}
 c["50% increased Attack, Cast and Movement Speed during Effect"]={{[1]={[1]={type="Condition",var="UsingFlask"},flags=0,keywordFlags=0,name="Speed",type="INC",value=50},[2]={[1]={type="Condition",var="UsingFlask"},flags=0,keywordFlags=0,name="MovementSpeed",type="INC",value=50}},nil}
@@ -5277,9 +5274,7 @@ c["50% less Poison Duration"]={{[1]={flags=0,keywordFlags=0,name="EnemyPoisonDur
 c["50% less Spirit"]={{[1]={flags=0,keywordFlags=0,name="Spirit",type="MORE",value=-50}},nil}
 c["50% less bonuses gained from Equipped Wand"]={{[1]={flags=0,keywordFlags=0,name="EffectOfBonusesFromWand",type="MORE",value=-50}},nil}
 c["50% more Armour from Equipped Body Armour"]={{[1]={[1]={slotName="Body Armour",type="SlotName"},flags=0,keywordFlags=0,name="Armour",type="MORE",value=50}},nil}
-c["50% more Armour from Equipped Boots while you have a Totem"]={{[1]={[1]={type="Condition",var="HaveTotem"},flags=0,keywordFlags=0,name="Armour",type="MORE",value=50}},"  from Equipped Boots  "}
-c["50% more Armour from Equipped Boots while you have a Totem Hits against you have 50% reduced Critical Damage Bonus while you have a Totem"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={actor="enemy",type="Condition",var="HaveTotem"},[2]={type="Condition",var="HaveTotem"},flags=0,keywordFlags=0,name="Armour",type="MORE",value=50}}}},"  from Equipped Boots  Hits  have 50% reduced Critical Damage Bonus  "}
-c["50% more Armour from Equipped Boots while you have a Totem Hits against you have 50% reduced Critical Damage Bonus while you have a Totem 25% of Armour also applies to Elemental Damage while you have a Totem"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={actor="enemy",type="Condition",var="HaveTotem"},[2]={type="Condition",var="HaveTotem"},flags=0,keywordFlags=16384,name="Armour",type="MORE",value=50}}}},"  from Equipped Boots  Hits  have 50% reduced Critical Damage Bonus  25% of Armour also applies to Elemental Damage while you have a  "}
+c["50% more Armour from Equipped Boots while you have a Totem"]={{[1]={[1]={slotName="Boots",type="SlotName"},[2]={type="Condition",var="HaveTotem"},flags=0,keywordFlags=0,name="Armour",type="MORE",value=50}},nil}
 c["50% more Damage with Arrow Hits at Close Range"]={{[1]={[1]={type="Condition",var="AtCloseRange"},flags=4,keywordFlags=2048,name="Damage",type="MORE",value=50}},nil}
 c["50% more Magnitude of Bleeding you inflict"]={{[1]={flags=0,keywordFlags=4194304,name="AilmentMagnitude",type="MORE",value=50}},nil}
 c["50% more Mana Cost of Skills if you have no Energy Shield"]={{[1]={[1]={neg=true,type="Condition",var="HaveEnergyShield"},flags=0,keywordFlags=0,name="ManaCost",type="MORE",value=50}},nil}
@@ -5335,11 +5330,9 @@ c["50% reduced Slowing Potency of Debuffs on You"]={{[1]={flags=0,keywordFlags=0
 c["50% reduced Slowing Potency of Debuffs on You while you have a Totem"]={{[1]={[1]={type="Condition",var="HaveTotem"},flags=0,keywordFlags=0,name="SlowEffectOnSelf",type="INC",value=-50}},nil}
 c["50% reduced Spirit"]={{[1]={flags=0,keywordFlags=0,name="Spirit",type="INC",value=-50}},nil}
 c["50% reduced bonuses gained from Equipped Focus"]={{[1]={flags=0,keywordFlags=0,name="EffectOfBonusesFromFocus",type="INC",value=-50}},nil}
-c["50% reduced duration of Chill inflicted on you while you have a Totem"]={{[1]={[1]={type="Condition",var="HaveTotem"},flags=0,keywordFlags=0,name="Duration",type="INC",value=-50}},"  of Chill inflicted on you  "}
-c["50% reduced duration of Chill inflicted on you while you have a Totem Gain 10% of Damage as Extra Cold Damage while you have a Totem"]={{[1]={[1]={type="Condition",var="HaveTotem"},[2]={type="Condition",var="HaveTotem"},flags=0,keywordFlags=0,name="Duration",type="INC",value=-50}},"  of Chill inflicted on you  Gain 10% of Damage as Extra Cold Damage  "}
-c["50% reduced duration of Ignites inflicted on you while you have a Totem"]={{[1]={[1]={type="Condition",var="HaveTotem"},flags=0,keywordFlags=0,name="Duration",type="INC",value=-50}},"  of Ignites inflicted on you  "}
-c["50% reduced duration of Ignites inflicted on you while you have a Totem Gain 10% of Damage as Extra Fire Damage while you have a Totem"]={{[1]={[1]={type="Condition",var="HaveTotem"},[2]={type="Condition",var="HaveTotem"},flags=0,keywordFlags=0,name="Duration",type="INC",value=-50}},"  of Ignites inflicted on you  Gain 10% of Damage as Extra Fire Damage  "}
-c["50% reduced duration of Shock inflicted on you while you have a Totem"]={{[1]={[1]={type="Condition",var="HaveTotem"},flags=0,keywordFlags=0,name="Duration",type="INC",value=-50}},"  of Shock inflicted on you  "}
+c["50% reduced duration of Chill inflicted on you while you have a Totem"]={{[1]={[1]={type="Condition",var="HaveTotem"},flags=0,keywordFlags=0,name="SelfChillDuration",type="INC",value=-50}},nil}
+c["50% reduced duration of Ignites inflicted on you while you have a Totem"]={{[1]={[1]={type="Condition",var="HaveTotem"},flags=0,keywordFlags=0,name="SelfIgniteDuration",type="INC",value=-50}},nil}
+c["50% reduced duration of Shock inflicted on you while you have a Totem"]={{[1]={[1]={type="Condition",var="HaveTotem"},flags=0,keywordFlags=0,name="SelfShockDuration",type="INC",value=-50}},nil}
 c["50% reduced effect of Curses on you"]={{[1]={flags=0,keywordFlags=0,name="CurseEffectOnSelf",type="INC",value=-50}},nil}
 c["50% reduced effect of Shock on you"]={{[1]={flags=0,keywordFlags=0,name="SelfShockEffect",type="INC",value=-50}},nil}
 c["50% reduced effect of Withered on you"]={{[1]={flags=0,keywordFlags=0,name="WitherEffectOnSelf",type="INC",value=-50}},nil}
@@ -7244,13 +7237,12 @@ c["Debuffs you inflict have 7% increased Slow Magnitude"]={nil,"Debuffs you infl
 c["Debuffs you inflict have 7% increased Slow Magnitude 10% increased Exposure Effect"]={nil,"Debuffs you inflict have 7% increased Slow Magnitude 10% increased Exposure Effect "}
 c["Decimating Strike"]={nil,"Decimating Strike "}
 c["Defend against Hits as though you had 1% more Armour per 1% current Energy Shield"]={{[1]={[1]={div="1",limit=150,type="Multiplier",var="CurrentEnergyShield"},[2]={type="Condition",var="UseCurrentEnergyShield"},flags=0,keywordFlags=0,name="ArmourDefense",type="MAX",value=1}},nil}
-c["Defend with 120% of Armour against Projectile Attacks"]={nil,"Defend with 120% of Armour against Projectile Attacks "}
+c["Defend with 120% of Armour against Projectile Attacks"]={{[1]={[1]={type="Condition",var="ArmourMax"},flags=0,keywordFlags=0,name="ArmourDefenseVsProjectileAttacks",type="MAX",value=20},[2]={[1]={neg=true,type="Condition",var="ArmourMax"},flags=0,keywordFlags=0,name="ArmourDefenseVsProjectileAttacks",type="MAX",value=20}},nil}
 c["Defend with 120% of Armour while not on Low Energy Shield"]={{[1]={[1]={neg=true,type="Condition",var="LowEnergyShield"},flags=0,keywordFlags=0,name="ArmourDefense",source="Armour and Energy Shield Mastery",type="MAX",value=20}},nil}
-c["Defend with 150% of Armour against Hits from Enemies that are further than 6m away"]={nil,"Defend with 150% of Armour against Hits from Enemies that are further than 6m away "}
+c["Defend with 150% of Armour against Hits from Enemies that are further than 6m away"]={{[1]={[1]={type="Condition",var="ArmourMax"},flags=0,keywordFlags=0,name="ArmourDefenseVsDistantHits",type="MAX",value=50},[2]={[1]={neg=true,type="Condition",var="ArmourMax"},flags=0,keywordFlags=0,name="ArmourDefenseVsDistantHits",type="MAX",value=50}},nil}
 c["Defend with 175% of Armour while you have Energy Shield"]={{[1]={[1]={type="Condition",var="HaveEnergyShield"},flags=0,keywordFlags=0,name="ArmourDefense",type="MAX",value=75}},nil}
 c["Defend with 200% of Armour"]={{[1]={flags=0,keywordFlags=0,name="ArmourDefense",type="MAX",value=100}},nil}
-c["Defend with 200% of Armour against Critical Hits"]={nil,"Defend with 200% of Armour against Critical Hits "}
-c["Defend with 200% of Armour against Critical Hits +15 to Strength"]={nil,"Defend with 200% of Armour against Critical Hits +15 to Strength "}
+c["Defend with 200% of Armour against Critical Hits"]={{[1]={[1]={type="Condition",var="ArmourMax"},flags=0,keywordFlags=0,name="ArmourDefenseVsCrits",type="MAX",value=100},[2]={[1]={neg=true,type="Condition",var="ArmourMax"},flags=0,keywordFlags=0,name="ArmourDefenseVsCrits",type="MAX",value=100}},nil}
 c["Defend with 200% of Armour during effect"]={{[1]={flags=0,keywordFlags=0,name="ArmourDefense",type="MAX",value=100}},nil}
 c["Defend with 200% of Armour while you have Energy Shield"]={{[1]={[1]={type="Condition",var="HaveEnergyShield"},flags=0,keywordFlags=0,name="ArmourDefense",type="MAX",value=100}},nil}
 c["Deflect Hits you take if you haven't Deflected Recently"]={nil,"Deflect Hits you take if you haven't Deflected Recently "}
@@ -9363,8 +9355,7 @@ c["Prevent +5% of Damage from Deflected Hits"]={{[1]={flags=0,keywordFlags=0,nam
 c["Prevent +6% of Damage from Deflected Hits"]={{[1]={flags=0,keywordFlags=0,name="DeflectEffect",type="BASE",value=6}},nil}
 c["Prevent +8% of Damage from Deflected Hits while you have a Magic Barrier"]={nil,"Prevent +8% of Damage from Deflected Hits while you have a Magic Barrier "}
 c["Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose"]={nil,"Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose "}
-c["Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose that much Life over 4 seconds"]={nil,"Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose that much Life over 4 seconds "}
-c["Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose that much Life over 4 seconds 30% less effects of Rage"]={nil,"Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose that much Life over 4 seconds 30% less effects of Rage "}
+c["Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose that much Life over 4 seconds"]={{[1]={[1]={limit=50,limitTotal=true,type="Multiplier",var="Rage"},flags=0,keywordFlags=0,name="LifeLossPrevented",type="BASE",value=0.5}},nil}
 c["Primal Hunger"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST",value="Primal Hunger"},[2]={flags=0,keywordFlags=0,name="Condition:HavePrimalHunger",type="FLAG",value=true}},nil}
 c["Primordial"]={{[1]={flags=0,keywordFlags=0,name="Multiplier:PrimordialItem",type="BASE",value=1}},nil}
 c["Projectile Attack Skills have 50% increased Critical Hit Chance"]={{[1]={[1]={skillType=41,type="SkillType"},flags=0,keywordFlags=0,name="CritChance",type="INC",value=50}},nil}
@@ -10011,6 +10002,7 @@ c["Socketed Gems are Supported by Level 30 Added Lightning Damage"]={nil,nil}
 c["Socketed Gems are Supported by Level 30 Cold to Fire"]={nil,nil}
 c["Socketed Gems are Supported by Level 30 Faster Attacks"]={nil,nil}
 c["Socketed Gems are Supported by Level 30 Generosity"]={nil,nil}
+end)();(function()
 c["Socketed Gems are Supported by Level 30 Melee Physical Damage"]={nil,nil}
 c["Socketed Gems are Supported by Level 5 Cold to Fire"]={nil,nil}
 c["Socketed Gems are Supported by Level 5 Concentrated Effect"]={nil,nil}
@@ -10696,8 +10688,6 @@ c["being Shapeshifted for at least 8 seconds"]={nil,"being Shapeshifted for at l
 c["for 4 seconds, every 0.25 seconds while Raised"]={nil,"for 4 seconds, every 0.25 seconds while Raised "}
 c["gain 6 Cold Surges or 6 Fire Surges"]={{}," Cold Surges or 6 Fire Surges "}
 c["stay within 1.5 metres for 0.5 seconds"]={nil,"stay within 1.5 metres for 0.5 seconds "}
-c["that much Life over 4 seconds"]={nil,"that much Life over 4 seconds "}
-c["that much Life over 4 seconds 30% less effects of Rage"]={nil,"that much Life over 4 seconds 30% less effects of Rage "}
 c["the enemy's Power for 20 seconds, up to a total of 500"]={nil,"the enemy's Power for 20 seconds, up to a total of 500 "}
 c["their Explicit Modifiers are transformed into more powerful related Modifiers"]={nil,"their Explicit Modifiers are transformed into more powerful related Modifiers "}
 c["their Explicit Modifiers are transformed into more powerful related Modifiers Ignore Attribute Requirements to equip Gloves"]={nil,"their Explicit Modifiers are transformed into more powerful related Modifiers Ignore Attribute Requirements to equip Gloves "}

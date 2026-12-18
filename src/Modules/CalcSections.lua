@@ -1918,6 +1918,7 @@ return {
 	{ label = "Total More", { format = "{0:mod:1}%", { modName = { "Armour", "ArmourAndEvasion", "Defences" }, modType = "MORE" }, }, },
 	{ label = "Total", { format = "{0:output:Armour}", { breakdown = "Armour" }, }, },
 	{ label = "Armour Defense", haveOutput = "RawArmourDefense", { format = "{0:output:RawArmourDefense}%", { modName = "ArmourDefense" }, }, },
+	{ label = "Avg. Hit Armour Def.", haveOutput = "EnemyHitRawArmourDefense", { format = "{1:output:EnemyHitRawArmourDefense}%", { breakdown = "EnemyHitRawArmourDefense" }, { modName = { "ArmourDefense", "ArmourDefenseVsCrits", "ArmourDefenseVsProjectileAttacks", "ArmourDefenseVsDistantHits" } }, }, },
 	{ label = "Phys. Dmg. Reduct", { format = "{0:output:PhysicalDamageReduction}%",
 		{ breakdown = "PhysicalDamageReduction" },
 		{ modName = { "PhysicalDamageReduction", "PhysicalDamageReductionWhenHit", "ArmourDoesNotApplyToPhysicalDamageTaken", "DamageReductionMax", "PhysicalDamageReductionMax" } },

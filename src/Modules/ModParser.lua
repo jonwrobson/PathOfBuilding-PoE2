@@ -292,6 +292,7 @@ local modNameList = {
 	["all elemental resistances"] = "ElementalResist",
 	["all resistances"] = { "ElementalResist", "ChaosResist" },
 	["all maximum elemental resistances"] = "ElementalResistMax",
+	["maximum elemental resistances"] = "ElementalResistMax",
 	["all maximum resistances"] = { "ElementalResistMax", "ChaosResistMax" },
 	["all elemental resistances and maximum elemental resistances"] = { "ElementalResist", "ElementalResistMax" },
 	["fire and chaos resistances"] = { "FireResist", "ChaosResist" },
@@ -815,6 +816,7 @@ local modNameList = {
 	["shock duration"] = "EnemyShockDuration",
 	["duration of shocks you inflict"] = "EnemyShockDuration",
 	["shock duration on you"] = "SelfShockDuration",
+	["duration of shock inflicted on you"] = "SelfShockDuration",
 	["duration of lightning ailments"] = { "EnemyShockDuration" , "EnemySapDuration" },
 	["freeze duration"] = "EnemyFreezeDuration",
 	["duration of freezes you inflict"] = "EnemyFreezeDuration",
@@ -823,12 +825,14 @@ local modNameList = {
 	["chill duration"] = "EnemyChillDuration",
 	["duration of chills you inflict"] = "EnemyChillDuration",
 	["chill duration on you"] = "SelfChillDuration",
+	["duration of chill inflicted on you"] = "SelfChillDuration",
 	["duration of cold ailments"] = { "EnemyFreezeDuration" , "EnemyChillDuration", "EnemyBrittleDuration" },
 	["chill and freeze duration"] = { "EnemyFreezeDuration", "EnemyChillDuration" },
 	["ignite duration"] = "EnemyIgniteDuration",
 	["duration of ignites you inflict"] = "EnemyIgniteDuration",
 	["ignite duration on you"] = "SelfIgniteDuration",
 	["duration of ignite on you"] = "SelfIgniteDuration",
+	["duration of ignites inflicted on you"] = "SelfIgniteDuration",
 	["effect of ignite on you"] = "SelfIgniteEffect",
 	["magnitude of ignite on you"] = "SelfIgniteEffect",
 	["duration of elemental ailments"] = "EnemyElementalAilmentDuration",
@@ -1185,6 +1189,7 @@ local modFlagList = {
 	["from equipped shield"] = { tagList = { { type = "SlotName", slotName = "Weapon 2" }, { type = "Condition", var = "UsingShield" } } },
 	["from equipped focus"] = { tagList = { { type = "SlotName", slotName = "Weapon 2" }, { type = "Condition", var = "UsingFocus" } } },
 	["from equipped helmet"] = { tag = { type = "SlotName", slotName = "Helmet" } },
+	["from equipped boots"] = { tag = { type = "SlotName", slotName = "Boots" } },
 	["from equipped gloves and boots"] = { tag = { type = "SlotName", slotNameList = { "Gloves", "Boots" } } },
 	["from equipped boots and gloves"] = { tag = { type = "SlotName", slotNameList = { "Gloves", "Boots" } } },
 	["from equipped helmet and gloves"] = { tag = { type = "SlotName", slotNameList = { "Helmet", "Gloves" } } },
@@ -2002,6 +2007,7 @@ local modTagList = {
 	["if you[' ]h?a?ve blocked recently"] = { tag = { type = "Condition", var = "BlockedRecently" } },
 	["if you[' ]h?a?ve successfully parried recently"] = { tag = { type = "Condition", var = "ParriedRecently" } },
 	["if you[' ]h?a?ve blocked with active block recently"] = { tag = { type = "Condition", var = "ActiveBlockedRecently" } },
+	["if you[' ]h?a?ve blocked a hit with a blocking skill recently"] = { tag = { type = "Condition", var = "ActiveBlockedRecently" } },
 	["if you haven't blocked recently"] = { tag = { type = "Condition", var = "BlockedRecently", neg = true } },
 	["if you[' ]h?a?ve blocked an attack recently"] = { tag = { type = "Condition", var = "BlockedAttackRecently" } },
 	["if you[' ]h?a?ve blocked attack damage recently"] = { tag = { type = "Condition", var = "BlockedAttackRecently" } },
@@ -2732,6 +2738,20 @@ local specialModList = {
 	["defend with (%d+)%% of armour while you have energy shield"] = function(num) return {
 		mod("ArmourDefense", "MAX", num - 100, { type = "Condition", var = "HaveEnergyShield" }),
 	} end,
+	-- These only apply to some enemy Hits. CalcDefence weights them by the share of Hits they apply to, following the Armour calculation mode
+	-- (the ArmourMax tags only make that Configuration option show up)
+	["defend with (%d+)%% of armour against critical hits"] = function(num) return {
+		mod("ArmourDefenseVsCrits", "MAX", num - 100, { type = "Condition", var = "ArmourMax" }),
+		mod("ArmourDefenseVsCrits", "MAX", num - 100, { type = "Condition", var = "ArmourMax", neg = true }),
+	} end,
+	["defend with (%d+)%% of armour against projectile attacks"] = function(num) return {
+		mod("ArmourDefenseVsProjectileAttacks", "MAX", num - 100, { type = "Condition", var = "ArmourMax" }),
+		mod("ArmourDefenseVsProjectileAttacks", "MAX", num - 100, { type = "Condition", var = "ArmourMax", neg = true }),
+	} end,
+	["defend with (%d+)%% of armour against hits from enemies that are further than 6m away"] = function(num) return {
+		mod("ArmourDefenseVsDistantHits", "MAX", num - 100, { type = "Condition", var = "ArmourMax" }),
+		mod("ArmourDefenseVsDistantHits", "MAX", num - 100, { type = "Condition", var = "ArmourMax", neg = true }),
+	} end,
 	["(%d+)%% increased armour and energy shield from equipped body armour if equipped helmet, gloves and boots all have armour and energy shield"] = function(num) return {
 		mod("Body ArmourESAndArmour", "INC", num,
 			{ type = "StatThreshold", stat = "ArmourOnGloves", threshold = 1},
@@ -2944,6 +2964,7 @@ local specialModList = {
 	["bleeding you inflict on cursed targets is aggravated"] = { mod("EnemyModifier", "LIST", { mod = flag("Condition:BleedAggravated", { type = "Condition", var = "Cursed" }) }) },
 	["critical hits ignore monster armour"] = { flag("IgnoreEnemyArmour", { type = "Condition", var = "CriticalStrike" }) },
 	["(%d+)%% of life loss from hits is prevented, then that much life is lost over 4 seconds instead"] = function(num) return { mod("LifeLossPrevented", "BASE", num) } end,
+	["prevent ([%d%.]+)%% of life loss from hits per rage, up to a maximum of (%d+)%%, then lose that much life over 4 seconds"] = function(num, _, limit) return { mod("LifeLossPrevented", "BASE", num, { type = "Multiplier", var = "Rage", limit = tonumber(limit), limitTotal = true }) } end,
 	-- Champion
 	["cannot be stunned while you have fortify"] = { flag("StunImmune", { type = "Condition", var = "Fortified" }) },
 	["cannot be stunned while fortified"] = { flag("StunImmune", { type = "Condition", var = "Fortified" }) },
@@ -3032,6 +3053,11 @@ local specialModList = {
 		mod("FireDamage", "INC", num, { type = "Condition", var = "HitByFireDamageRecently" }),
 		mod("ColdDamage", "INC", num, { type = "Condition", var = "HitByColdDamageRecently" }),
 		mod("LightningDamage", "INC", num, { type = "Condition", var = "HitByLightningDamageRecently" }),
+	} end,
+	["%+(%d+)%% to maximum resistances of each elemental damage type you have been hit with recently"] = function(num) return {
+		mod("FireResistMax", "BASE", num, { type = "Condition", var = "HitByFireDamageRecently" }),
+		mod("ColdResistMax", "BASE", num, { type = "Condition", var = "HitByColdDamageRecently" }),
+		mod("LightningResistMax", "BASE", num, { type = "Condition", var = "HitByLightningDamageRecently" }),
 	} end,
 	["for each element you've been hit by damage of recently, (%d+)%% reduced damage taken of that element"] = function(num) return {
 		mod("FireDamageTaken", "INC", -num, { type = "Condition", var = "HitByFireDamageRecently" }),
