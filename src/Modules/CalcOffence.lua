@@ -2326,6 +2326,108 @@ function calcs.offence(env, actor, activeSkill)
 		end
 	end
 
+	-- Glory
+	-- Each Skill that requires Glory builds its own Glory from the actions in its stats, mostly as a percentage of the
+	-- Power of the monster involved. Event rates depend on the encounter, so they come from the Configuration tab
+	if skillData.gloryRequired and skillData.gloryRequired > 0 then
+		output.GloryRequired = skillData.gloryRequired * calcLib.mod(skillModList, skillCfg, "GloryRequired")
+		local power = modDB:Override(nil, "MonsterPower") or modDB:Sum("BASE", nil, "MonsterPower")
+		local powerMult = enemyDB:Flag(nil, "Condition:Unique") and skillModList:More(skillCfg, "GloryFromUniqueMonsters") or 1
+		local sources = { }
+		local function addSource(label, perEvent, rateVar)
+			local rate = modDB:Sum("BASE", nil, "Multiplier:" .. rateVar)
+			if perEvent > 0 and rate > 0 then
+				t_insert(sources, { label = label, perEvent = perEvent, rate = rate })
+			end
+		end
+		for _, source in ipairs({
+			{ "gloryMPPerAttackHit", "Attack Hit", "GloryAttackHitsPerSecond" },
+			{ "gloryMPPerElementalHit", "Elemental Hit", "GloryElementalHitsPerSecond" },
+			{ "gloryMPPerChaosHit", "Chaos Hit", "GloryChaosHitsPerSecond" },
+			{ "gloryMPPerHeavyStun", "Heavy Stun", "GloryHeavyStunsPerSecond" },
+			{ "gloryMPPerFreeze", "Freeze", "GloryFreezesPerSecond" },
+			{ "gloryMPPerIgnite", "Ignite", "GloryIgnitesPerSecond" },
+		}) do
+			addSource(source[2], (skillData[source[1]] or 0) / 100 * power * powerMult, source[3])
+		end
+		addSource("Ignite", skillData.gloryPerIgnite or 0, "GloryIgnitesPerSecond")
+		addSource("Shock", skillData.gloryPerShock or 0, "GloryShocksPerSecond")
+		addSource("Kill", skillModList:Sum("BASE", skillCfg, "GloryOnKill"), "GloryKillsPerSecond")
+		addSource("Hit taken", skillModList:Sum("BASE", skillCfg, "GloryWhenHit"), "GloryHitsTakenPerSecond")
+		addSource("Warcry", skillModList:Sum("BASE", skillCfg, "GloryOnWarcry"), "GloryWarcriesPerSecond")
+		local baseRate = skillModList:Sum("BASE", skillCfg, "GloryPerSecond")
+		for _, source in ipairs(sources) do
+			baseRate = baseRate + source.perEvent * source.rate
+		end
+		output.GloryGenerationMod = calcLib.mod(skillModList, skillCfg, "GloryGeneration")
+		output.GloryPerSecond = baseRate * output.GloryGenerationMod
+		local notConsumed = m_min(skillModList:Sum("BASE", skillCfg, "GloryNotConsumedChance"), 100) / 100
+		local retained = m_min(skillModList:Sum("BASE", skillCfg, "GloryRetainChance"), 100) / 100
+		local recovered = m_min(skillModList:Sum("BASE", skillCfg, "GloryRecoveredOnExpire"), 100) / 100
+		output.GloryConsumedPerUse = output.GloryRequired * ((1 - notConsumed) * (1 - 0.4 * retained) - recovered)
+		-- Glory can't be gained while an instance of the skill is active, except for skills such as Banners
+		local activeTime = not skillData.gloryGainWhileActive and output.Duration or 0
+		if output.GloryPerSecond > 0 and output.GloryConsumedPerUse > 0 then
+			output.GloryTimeToFull = output.GloryRequired / output.GloryPerSecond
+			local timePerUse = output.GloryConsumedPerUse / output.GloryPerSecond + activeTime
+			output.GloryUsesPerSecond = 1 / timePerUse
+			if output.Duration and output.Duration > 0 then
+				output.GloryUptime = m_min(output.Duration * output.GloryUsesPerSecond, 1) * 100
+			end
+		end
+		output.GloryConsumedPerSecond = (output.GloryUsesPerSecond or 0) * output.GloryConsumedPerUse
+		if breakdown then
+			breakdown.GloryPerSecond = { }
+			local skillPerSecond = skillModList:Sum("BASE", skillCfg, "GloryPerSecond")
+			if skillPerSecond ~= 0 then
+				t_insert(breakdown.GloryPerSecond, s_format("%.2f ^8(Glory per second from modifiers)", skillPerSecond))
+			end
+			for _, source in ipairs(sources) do
+				t_insert(breakdown.GloryPerSecond, s_format("+ %.2f x %.2f ^8(Glory per %s x %ss per second)", source.perEvent, source.rate, source.label, source.label))
+			end
+			if baseRate == 0 then
+				t_insert(breakdown.GloryPerSecond, "No Glory generated. Set how often you perform the actions")
+				t_insert(breakdown.GloryPerSecond, "that build Glory for this skill in the Configuration tab.")
+			else
+				t_insert(breakdown.GloryPerSecond, s_format("= %.2f ^8(base Glory per second)", baseRate))
+				t_insert(breakdown.GloryPerSecond, s_format("x %.2f ^8(increased/reduced Glory generation)", output.GloryGenerationMod))
+				t_insert(breakdown.GloryPerSecond, s_format("= %.2f ^8Glory per second", output.GloryPerSecond))
+			end
+			if powerMult ~= 1 and power > 0 then
+				t_insert(breakdown.GloryPerSecond, s_format("^8Monster Power %d x %.2f (Glory from Unique Monsters)", power, powerMult))
+			end
+			breakdown.GloryConsumedPerUse = {
+				s_format("%.1f ^8(Glory required)", output.GloryRequired),
+			}
+			if notConsumed > 0 then
+				t_insert(breakdown.GloryConsumedPerUse, s_format("x %.2f ^8(%d%% chance to not consume Glory)", 1 - notConsumed, notConsumed * 100))
+			end
+			if retained > 0 then
+				t_insert(breakdown.GloryConsumedPerUse, s_format("x %.2f ^8(%d%% chance to retain 40%% of Glory)", 1 - 0.4 * retained, retained * 100))
+			end
+			if recovered > 0 then
+				t_insert(breakdown.GloryConsumedPerUse, s_format("- %.1f ^8(%d%% of Glory required recovered on expiry)", output.GloryRequired * recovered, recovered * 100))
+			end
+			t_insert(breakdown.GloryConsumedPerUse, s_format("= %.1f ^8average Glory consumed per use", output.GloryConsumedPerUse))
+			if output.GloryUsesPerSecond then
+				breakdown.GloryUsesPerSecond = {
+					s_format("%.1f / %.2f ^8(Glory consumed per use / Glory per second)", output.GloryConsumedPerUse, output.GloryPerSecond),
+				}
+				if activeTime > 0 then
+					t_insert(breakdown.GloryUsesPerSecond, s_format("+ %.2fs ^8(skill duration, no Glory is gained while it is active)", activeTime))
+				end
+				t_insert(breakdown.GloryUsesPerSecond, s_format("= %.2fs ^8per use", 1 / output.GloryUsesPerSecond))
+				t_insert(breakdown.GloryUsesPerSecond, s_format("= %.3f ^8uses per second", output.GloryUsesPerSecond))
+				if output.GloryUptime then
+					breakdown.GloryUptime = {
+						s_format("%.2fs x %.3f ^8(duration x uses per second)", output.Duration, output.GloryUsesPerSecond),
+						s_format("= %.1f%%", output.GloryUptime),
+					}
+				end
+			end
+		end
+	end
+
 	if activeSkill.skillTypes[SkillType.DetonatesAfterTime] then
 		local base = activeSkill.skillModList:Sum("BASE", skillCfg, "DetonationTime")
 		local inc, more = calcLib.mods(skillModList, skillCfg, "DetonationTime")

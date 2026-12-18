@@ -717,11 +717,52 @@ local configSettings = {
 		modList:NewMod("Condition:CastOnFrostbolt", "FLAG", true, "Config", { type = "SkillName", skillName = "Vortex of Projection" })
 	end },
 	{ label = "Meta Skills:", ifSkillType = SkillType.Meta },
-	{ var = "monsterPower", type = "count", label = "Monster Power:", ifSkillType = SkillType.Meta, defaultPlaceholderState = 20, tooltip = "Meta Skills gain Energy in proportion to the Power of the enemies involved.\nPower is assumed to be 20, the Power of a Unique enemy, but you can override it here.\n\tEach enemy's Power is its base Power multiplied by a rarity coefficient\n\tBase Power is usually between 0.5 and 3, depending on how strong the monster is\n\tThe rarity coefficient is 1, 2 or 5 for Normal, Magic or Rare enemies\n\tUnique enemies always have 20 Power\n\nThe total Power of a full pack is usually also around 15 to 20, but only if you hit every monster in it.", apply = function(val, modList, enemyModList)
+	{ var = "monsterPower", type = "count", label = "Monster Power:", ifSkillType = { SkillType.Meta, SkillType.CanGainGlory }, defaultPlaceholderState = 20, tooltip = "Meta Skills gain Energy, and Glory Skills gain Glory, in proportion to the Power of the enemies involved.\nPower is assumed to be 20, the Power of a Unique enemy, but you can override it here.\n\tEach enemy's Power is its base Power multiplied by a rarity coefficient\n\tBase Power is usually between 0.5 and 3, depending on how strong the monster is\n\tThe rarity coefficient is 1, 2 or 5 for Normal, Magic or Rare enemies\n\tUnique enemies always have 20 Power\n\nThe total Power of a full pack is usually also around 15 to 20, but only if you hit every monster in it.", apply = function(val, modList, enemyModList)
 		modList:NewMod("MonsterPower", "OVERRIDE", val, "Config")
 	end },
 	{ var = "multiplierCharmChargesUsedPerSecond", type = "float", label = "Charm Charges used per second:", ifSkill = "Cast on Charm Use", apply = function(val, modList, enemyModList)
 		modList:NewMod("Multiplier:CharmChargesUsedPerSecond", "BASE", val, "Config")
+	end },
+	{ label = "Glory Skills:", ifSkillType = SkillType.CanGainGlory },
+	{ var = "gloryAttackHitsPerSecond", type = "float", label = "Glory: Attack Hits per second:", ifSkillData = "gloryMPPerAttackHit", tooltip = "Attack Hits against enemies per second that generate Glory, for Skills that build Glory by Hitting with Attacks.\nEach Skill can only generate Glory once every 0.5 seconds per monster, so count each enemy at most twice per second.\nEach Hit generates a percentage of the Monster Power set above.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:GloryAttackHitsPerSecond", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "gloryElementalHitsPerSecond", type = "float", label = "Glory: Elemental Hits per second:", ifSkillData = "gloryMPPerElementalHit", tooltip = "Hits with Elemental damage per second that generate Glory.\nEach Skill can only generate Glory once every 0.5 seconds per monster, so count each enemy at most twice per second.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:GloryElementalHitsPerSecond", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "gloryChaosHitsPerSecond", type = "float", label = "Glory: Chaos Hits per second:", ifSkillData = "gloryMPPerChaosHit", tooltip = "Chaos Hits, or Chaos damage over time Debuffs inflicted, per second that generate Glory.\nEach Skill can only generate Glory once every 0.5 seconds per monster, so count each enemy at most twice per second.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:GloryChaosHitsPerSecond", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "gloryHeavyStunsPerSecond", type = "float", label = "Glory: Heavy Stuns per second:", ifSkillData = "gloryMPPerHeavyStun", tooltip = "Enemies you Heavy Stun per second, for Skills that build Glory by Heavy Stunning.\nEach Heavy Stun generates a percentage of the Monster Power set above.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:GloryHeavyStunsPerSecond", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "gloryFreezesPerSecond", type = "float", label = "Glory: Freezes per second:", ifSkillData = "gloryMPPerFreeze", tooltip = "Enemies you Freeze per second, for Skills that build Glory by Freezing.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:GloryFreezesPerSecond", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "gloryIgnitesPerSecond", type = "float", label = "Glory: Ignites per second:", ifSkillData = { "gloryMPPerIgnite", "gloryPerIgnite" }, tooltip = "Enemies you Ignite per second, for Skills that build Glory by Igniting.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:GloryIgnitesPerSecond", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "gloryShocksPerSecond", type = "float", label = "Glory: Shocks per second:", ifSkillData = "gloryPerShock", tooltip = "Enemies you Shock per second, for Skills that build Glory by Shocking.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:GloryShocksPerSecond", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "gloryKillsPerSecond", type = "float", label = "Glory: Kills per second:", ifMod = "GloryOnKill", tooltip = "Enemies you kill per second, for modifiers that generate Glory when you kill an enemy.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:GloryKillsPerSecond", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "gloryHitsTakenPerSecond", type = "float", label = "Glory: Hits taken per second:", ifMod = "GloryWhenHit", tooltip = "Times you are Hit by an enemy per second, for modifiers that generate Glory when you are Hit.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:GloryHitsTakenPerSecond", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "gloryWarcriesPerSecond", type = "float", label = "Glory: Warcries per second:", ifMod = "GloryOnWarcry", tooltip = "Warcries you use per second, for modifiers that generate Glory when you Warcry.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:GloryWarcriesPerSecond", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "multiplierGloryConsumedPast6Sec", type = "count", label = "Glory consumed in the past 6 seconds:", ifMult = "GloryConsumedPast6Sec", tooltip = "Total Glory consumed by all your Skills in the past 6 seconds.\nThe Glory tab of the Calcs page shows how much Glory the main Skill consumes per second.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:GloryConsumedPast6Sec", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "multiplierGlorySkillUsedPast6Sec", type = "count", label = "# of times you used a Skill that Requires Glory in the past 6 seconds:", ifMult = "GlorySkillUsedPast6Sec", implyCond = "UsedGlorySkillInPast20Sec", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:GlorySkillUsedPast6Sec", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+		modList:NewMod("Condition:UsedGlorySkillInPast20Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionUsedGlorySkillInPast20Sec", type = "check", label = "Used a Skill that Requires Glory in the past 20 seconds?", ifCond = "UsedGlorySkillInPast20Sec", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:UsedGlorySkillInPast20Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
 	{ label = "Warcry Skills:", ifFlag = "UsesWarcryPower" },
 	{ var = "multiplierWarcryPower", type = "count", label = "Warcry Power:", ifFlag = "UsesWarcryPower", tooltip = "Power determines how strong your Warcry buffs will be, and is based on the total strength of nearby enemies.\nPower is assumed to be 20 if your target is a Boss, but you can override it here if necessary.\n\tEach Normal enemy grants 1 Power\n\tEach Magic enemy grants 2 Power\n\tEach Rare enemy grants 10 Power\n\tEach Unique enemy grants 20 Power", apply = function(val, modList, enemyModList)
