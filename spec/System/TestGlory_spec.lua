@@ -122,4 +122,13 @@ describe("TestGlory", function()
 		assert.are.equals(40, modDB:Sum("INC", nil, "Damage"))
 		assert.is_true(modDB:Flag(nil, "Condition:UsedWarcryRecently"))
 	end)
+
+	it("applies Spike Pit only to enemies on Jagged Ground", function()
+		recalc("Enemies in Jagged Ground you create take 10% increased Damage")
+		local enemyDB = build.calcsTab.mainEnv.enemyDB
+		assert.are.equals(0, enemyDB:Sum("INC", nil, "DamageTaken"))
+		build.configTab.input.conditionEnemyOnJaggedGround = true
+		recalc()
+		assert.are.equals(10, build.calcsTab.mainEnv.enemyDB:Sum("INC", nil, "DamageTaken"))
+	end)
 end)

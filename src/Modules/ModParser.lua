@@ -784,6 +784,7 @@ local modNameList = {
 	["magnitude of chill"] = "EnemyChillMagnitude",
 	["magnitude of chill you inflict"] = "EnemyChillMagnitude",
 	["magnitude of jagged ground you create"] = "EnemyJaggedGroundMagnitude",
+	["jagged ground duration"] = "JaggedGroundDuration",
 	["magnitude of bleeding"] = { "AilmentMagnitude", keywordFlags = KeywordFlag.Bleed },
 	["magnitude of bleeding you inflict"] = { "AilmentMagnitude", keywordFlags = KeywordFlag.Bleed },
 	["magnitude of ignite"] = { "AilmentMagnitude", keywordFlags = KeywordFlag.Ignite },
@@ -3395,6 +3396,8 @@ local specialModList = {
 	["consuming glory grants you (%d+)%% increased attack damage per glory consumed for 6 seconds, up to (%d+)%%"] = function(num, _, limit) return {
 		mod("Damage", "INC", num, nil, ModFlag.Attack, { type = "Multiplier", var = "GloryConsumedPast6Sec", limit = tonumber(limit), limitTotal = true })
 	} end,
+	-- Jagged Ground
+	["enemies in jagged ground you create take (%d+)%% increased damage"] = function(num) return { mod("EnemyModifier", "LIST", { mod = mod("DamageTaken", "INC", num, { type = "Condition", var = "OnJaggedGround" }) }) } end,
 	-- Warrior - Smith of Kitava
 	["body armour grants armour also applies to (%a+) damage taken from hits"] = function(_, dmgType) return {
 		mod("ArmourAppliesTo"..firstToUpper(dmgType).."DamageTaken", "BASE", 100, { type = "ItemCondition", itemSlot = "Body Armour", rarityCond = "NORMAL" })
