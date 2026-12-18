@@ -1722,7 +1722,7 @@ c["10 Life Regeneration per second per Socket filled"]={{[1]={[1]={type="Multipl
 c["10 Life gained when you Block"]={{[1]={flags=0,keywordFlags=0,name="LifeOnBlock",type="BASE",value=10}},nil}
 c["10% Chance to build an additional Combo on Hit"]={{}," to build an additional Combo  "}
 c["10% Global chance to Blind Enemies on Hit"]={{[1]={[1]={type="Global"},flags=0,keywordFlags=0,name="BlindChance",type="BASE",value=10}},"%  chance  "}
-c["10% Surpassing Chance to create an additional Fissure"]={{},"% Surpassing Chance to create an additional Fissure "}
+c["10% Surpassing Chance to create an additional Fissure"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="SurpassingAdditionalFissureChance",type="BASE",value=10}},nil}
 c["10% Surpassing chance for Shapeshift Slam Skills you use yourself to cause an Aftershock"]={{},"% Surpassing chance for Shapeshift Slam Skills you use yourself to cause an Aftershock "}
 c["10% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"]={{},"% Surpassing chance for Slam Skills you use yourself to cause an Aftershock "}
 c["10% additional Physical Damage Reduction while stationary"]={{[1]={[1]={type="Condition",var="Stationary"},flags=0,keywordFlags=0,name="PhysicalDamageReduction",type="BASE",value=10}},nil}
@@ -2522,8 +2522,7 @@ c["140% increased Evasion Rating"]={{[1]={flags=0,keywordFlags=0,name="Evasion",
 c["140% increased Physical Damage"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamage",type="INC",value=140}},nil}
 c["15 Life Regeneration per second"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="BASE",value=15}},nil}
 c["15 to 25 Physical Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="PhysicalMin",type="BASE",value=15},[2]={flags=32,keywordFlags=0,name="PhysicalMax",type="BASE",value=25}},nil}
-c["15% Surpassing Chance to create an additional Fissure"]={{},"% Surpassing Chance to create an additional Fissure "}
-c["15% Surpassing Chance to create an additional Fissure 10% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"]={{},"% Surpassing Chance to create an additional Fissure 10% Surpassing chance for Slam Skills you use yourself to cause an Aftershock "}
+c["15% Surpassing Chance to create an additional Fissure"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="SurpassingAdditionalFissureChance",type="BASE",value=15}},nil}
 c["15% Surpassing Chance to gain a Puppet Master stack whenever you use a Command Skill"]={{},"% Surpassing Chance to gain a Puppet Master stack whenever you use a Command Skill "}
 c["15% Surpassing chance for Shapeshift Slam Skills you use yourself to cause an Aftershock"]={{},"% Surpassing chance for Shapeshift Slam Skills you use yourself to cause an Aftershock "}
 c["15% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"]={{},"% Surpassing chance for Slam Skills you use yourself to cause an Aftershock "}
@@ -3131,8 +3130,7 @@ c["20 Life gained on Kill per Frenzy Charge"]={{[1]={[1]={type="Condition",var="
 c["20 to 30 Physical Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="PhysicalMin",type="BASE",value=20},[2]={flags=32,keywordFlags=0,name="PhysicalMax",type="BASE",value=30}},nil}
 c["20% Chance to build an additional Combo on Hit"]={{}," to build an additional Combo  "}
 c["20% Life Recovery from Flasks also applies to Runic Ward"]={{[1]={flags=0,keywordFlags=0,name="LifeFlaskRecoveryAppliesToWard",type="BASE",value=20}},nil}
-c["20% Surpassing Chance to create an additional Fissure"]={{},"% Surpassing Chance to create an additional Fissure "}
-c["20% Surpassing Chance to create an additional Fissure +10 to Strength"]={{[1]={flags=0,keywordFlags=0,name="Str",type="BASE",value=20}},"% Surpassing Chance to create an additional Fissure +10 to  "}
+c["20% Surpassing Chance to create an additional Fissure"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="SurpassingAdditionalFissureChance",type="BASE",value=20}},nil}
 c["20% Surpassing chance for Mace Slam Skills you use yourself to cause an Aftershock"]={{},"% Surpassing chance for Mace Slam Skills you use yourself to cause an Aftershock "}
 c["20% Surpassing chance to extract an additional Impale"]={{},"% Surpassing chance to extract an additional Impale "}
 c["20% chance for Attack Hits to apply Incision"]={{[1]={flags=0,keywordFlags=0,name="Condition:CanInflictIncision",type="FLAG",value=true}},nil}
@@ -4112,7 +4110,7 @@ c["30 to 45 Physical Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="Physic
 c["30 to 47 Cold Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="ColdMin",type="BASE",value=30},[2]={flags=32,keywordFlags=0,name="ColdMax",type="BASE",value=47}},nil}
 c["30% Chance to cause Bleeding Enemies to Flee on hit"]={{[1]={flags=4,keywordFlags=0,name="BleedChance",type="BASE",value=30}},"  Enemies to Flee  "}
 c["30% Surpassing Chance for Fissures to Branch an additional time"]={{},"% Surpassing Chance for Fissures to Branch an additional time "}
-c["30% Surpassing Chance to create an additional Fissure"]={{},"% Surpassing Chance to create an additional Fissure "}
+c["30% Surpassing Chance to create an additional Fissure"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="SurpassingAdditionalFissureChance",type="BASE",value=30}},nil}
 c["30% Surpassing chance per enemy Power to gain Mountain's Teachings on Immobilising an enemy if you have the Way of the Mountain Ascendancy Passive Skill"]={{},"% Surpassing chance per enemy Power to gain Mountain's Teachings on Immobilising an enemy if you have the Way of the Mountain Ascendancy Passive Skill "}
 c["30% chance for Lightning Damage with Hits to be Lucky"]={{[1]={flags=0,keywordFlags=0,name="LightningLuckyHitsChance",type="BASE",value=30}},nil}
 c["30% chance for Spell Damage with Critical Hits to be Lucky"]={{[1]={[1]={type="Condition",var="CriticalStrike"},flags=2,keywordFlags=0,name="Damage",type="BASE",value=30}}," for    to be Lucky "}
@@ -5001,9 +4999,9 @@ c["5% increased Flask Effect Duration"]={{[1]={flags=0,keywordFlags=0,name="Flas
 c["5% increased Global Armour, Evasion and Energy Shield"]={{[1]={[1]={type="Global"},flags=0,keywordFlags=0,name="Armour",type="INC",value=5},[2]={[1]={type="Global"},flags=0,keywordFlags=0,name="Evasion",type="INC",value=5},[3]={[1]={type="Global"},flags=0,keywordFlags=0,name="EnergyShield",type="INC",value=5}},nil}
 c["5% increased Intelligence"]={{[1]={flags=0,keywordFlags=0,name="Int",type="INC",value=5}},nil}
 c["5% increased Life Regeneration rate"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="INC",value=5}},nil}
-end)();(function()
 c["5% increased Life and Mana Regeneration Rate for each Minion in your Presence, up to a maximum of 40%"]={{[1]={[1]={limit=40,limitTotal=true,type="Multiplier",var="MinionPresenceCount"},flags=0,keywordFlags=0,name="LifeRegen",type="INC",value=5},[2]={[1]={limit=40,limitTotal=true,type="Multiplier",var="MinionPresenceCount"},flags=0,keywordFlags=0,name="ManaRegen",type="INC",value=5}},nil}
 c["5% increased Lightning Damage"]={{[1]={flags=0,keywordFlags=0,name="LightningDamage",type="INC",value=5}},nil}
+end)();(function()
 c["5% increased Magnitude of Ailments you inflict"]={{[1]={flags=0,keywordFlags=0,name="AilmentMagnitude",type="INC",value=5}},nil}
 c["5% increased Magnitude of Bleeding for each time you have Hit an Enemy Recently, up to 50%"]={{[1]={flags=0,keywordFlags=4194304,name="AilmentMagnitude",type="INC",value=5}},"  for each time you have Hit an Enemy Recently, up to 50% "}
 c["5% increased Mana Regeneration Rate"]={{[1]={flags=0,keywordFlags=0,name="ManaRegen",type="INC",value=5}},nil}
@@ -5711,7 +5709,7 @@ c["79% increased effect of Curses on you"]={{[1]={flags=0,keywordFlags=0,name="C
 c["8 Life Regeneration per second"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="BASE",value=8}},nil}
 c["8 to 14 Fire Damage per Endurance Charge"]={{[1]={[1]={type="Multiplier",var="EnduranceCharge"},flags=0,keywordFlags=0,name="FireMin",type="BASE",value=8},[2]={[1]={type="Multiplier",var="EnduranceCharge"},flags=0,keywordFlags=0,name="FireMax",type="BASE",value=14}},nil}
 c["8% Global chance to Blind Enemies on Hit"]={{[1]={[1]={type="Global"},flags=0,keywordFlags=0,name="BlindChance",type="BASE",value=8}},"%  chance  "}
-c["8% Surpassing Chance to create an additional Fissure"]={{},"% Surpassing Chance to create an additional Fissure "}
+c["8% Surpassing Chance to create an additional Fissure"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="SurpassingAdditionalFissureChance",type="BASE",value=8}},nil}
 c["8% Surpassing chance for Mace Slam Skills you use yourself to cause an Aftershock"]={{},"% Surpassing chance for Mace Slam Skills you use yourself to cause an Aftershock "}
 c["8% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"]={{},"% Surpassing chance for Slam Skills you use yourself to cause an Aftershock "}
 c["8% Surpassing chance to extract an additional Impale"]={{},"% Surpassing chance to extract an additional Impale "}
@@ -9934,11 +9932,10 @@ c["Skills which Throw Traps have +1 Cooldown Use"]={nil,"Skills which Throw Trap
 c["Skills which create Bells have +2 to Limit"]={nil,"Skills which create Bells have +2 to Limit "}
 c["Skills which create Fissures deal 12% increased Damage"]={nil,"Skills which create Fissures deal 12% increased Damage "}
 c["Skills which create Fissures have 10% increased Duration"]={nil,"Skills which create Fissures have 10% increased Duration "}
-c["Skills which create Fissures have a 20% chance to create an additional Fissure"]={nil,"Skills which create Fissures have a 20% chance to create an additional Fissure "}
-c["Skills which create Fissures have a 28% chance to create an additional Fissure"]={nil,"Skills which create Fissures have a 28% chance to create an additional Fissure "}
-c["Skills which create Fissures have a 30% chance to create an additional Fissure"]={nil,"Skills which create Fissures have a 30% chance to create an additional Fissure "}
-c["Skills which create Fissures have a 50% chance to create an additional Fissure"]={nil,"Skills which create Fissures have a 50% chance to create an additional Fissure "}
-c["Skills which create Fissures have a 50% chance to create an additional Fissure 300% increased Freeze Buildup"]={nil,"Skills which create Fissures have a 50% chance to create an additional Fissure 300% increased Freeze Buildup "}
+c["Skills which create Fissures have a 20% chance to create an additional Fissure"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalFissureChance",type="BASE",value=20}},nil}
+c["Skills which create Fissures have a 28% chance to create an additional Fissure"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalFissureChance",type="BASE",value=28}},nil}
+c["Skills which create Fissures have a 30% chance to create an additional Fissure"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalFissureChance",type="BASE",value=30}},nil}
+c["Skills which create Fissures have a 50% chance to create an additional Fissure"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalFissureChance",type="BASE",value=50}},nil}
 c["Skills which leap into the air Trigger Thunderous Impact when you land"]={nil,"Skills which leap into the air Trigger Thunderous Impact when you land "}
 c["Skills which leap into the air grant Agility when you land"]={nil,"Skills which leap into the air grant Agility when you land "}
 c["Skills which require Glory generate 1 Glory every 2 seconds"]={nil,"Skills which require Glory generate 1 Glory every 2 seconds "}
@@ -10003,10 +10000,10 @@ c["Socketed Gems are Supported by Level 20 Endurance Charge on Melee Stun"]={nil
 c["Socketed Gems are Supported by Level 20 Increased Area of Effect"]={nil,nil}
 c["Socketed Gems are Supported by Level 20 Spell Totem"]={{[1]={[1]={slotName="{SlotName}",type="SocketedIn"},flags=0,keywordFlags=0,name="ExtraSupport",type="LIST",value={level=20,skillId="SummonMetaTotemSpellTotemPlayer"}}},nil}
 c["Socketed Gems are Supported by Level 20 Trinity"]={{[1]={[1]={slotName="{SlotName}",type="SocketedIn"},flags=0,keywordFlags=0,name="ExtraSupport",type="LIST",value={level=20,skillId="TrinityPlayer"}}},nil}
-end)();(function()
 c["Socketed Gems are Supported by Level 20 Vile Toxins"]={nil,nil}
 c["Socketed Gems are Supported by Level 22 Blasphemy"]={{[1]={[1]={slotName="{SlotName}",type="SocketedIn"},flags=0,keywordFlags=0,name="ExtraSupport",type="LIST",value={level=22,skillId="BlasphemyPlayer"}}},nil}
 c["Socketed Gems are Supported by Level 25 Added Chaos Damage"]={nil,nil}
+end)();(function()
 c["Socketed Gems are Supported by Level 25 Divine Blessing"]={nil,nil}
 c["Socketed Gems are Supported by Level 25 Elemental Penetration"]={{[1]={[1]={slotName="{SlotName}",type="SocketedIn"},flags=0,keywordFlags=0,name="ExtraSupport",type="LIST",value={level=25,skillId="SupportElementalPenetrationPlayer"}}},nil}
 c["Socketed Gems are Supported by Level 29 Added Chaos Damage"]={nil,nil}
