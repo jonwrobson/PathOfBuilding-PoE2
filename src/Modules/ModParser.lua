@@ -1651,6 +1651,7 @@ local modTagList = {
 	["per (%d+) t?o?t?a?l? ?(i?t?e?m? ?)armour on equipped armour items"] = function(num) return { tag = { type = "PerStat", stat = "ArmourOnAllArmourItems", div = num } } end,
 	["per (%d+) (i?t?e?m? ?)energy shield on equipped armour items"] = function(num) return { tag = { type = "PerStat", stat = "EnergyShieldOnAllArmourItems", div = num } } end,
 	["for every (%d+) (i?t?e?m? ?)energy shield on equipped body armour"] = function(num) return { tag = { type = "PerStat", stat = "EnergyShieldOnBody Armour", div = num } } end,
+	["per (%d+) missing energy shield"] = function(num) return { tagList = { { type = "PerStat", stat = "MissingEnergyShield", div = num }, { type = "Condition", var = "UseCurrentEnergyShield" } } } end,
 	["per (%d+) (i?t?e?m? ?)energy shield on equipped body armour"] = function(num) return { tag = { type = "PerStat", stat = "EnergyShieldOnBody Armour", div = num } } end,
 	["per (%d+) (i?t?e?m? ?)armour and evasion r?a?t?i?n?g? ?on equipped body armour"] = function(num) return { tag = { type = "PerStat", statList = { "ArmourOnBody Armour", "EvasionOnBody Armour" }, div = num } } end,
 	["per (%d+) (i?t?e?m? ?)armour on equipped shield"] = function(num) return { tagList = { { type = "PerStat", stat = "ArmourOnWeapon 2", div = num }, { type = "Condition", var = "UsingShield" } } } end,
@@ -2615,6 +2616,17 @@ local specialModList = {
 		mod("FireEnergyShieldBypass", "BASE", num),
 		mod("ChaosEnergyShieldBypass", "BASE", num),
 	} end,
+	-- The Unleashed: uses the current Energy Shield percentage from the Configuration tab
+	["(%d+)%% of damage taken from hits bypasses energy shield if energy shield is below half"] = function(num)
+		local tags = { { type = "Condition", var = "UseCurrentEnergyShield" }, { type = "MultiplierThreshold", var = "CurrentEnergyShield", threshold = 49, upper = true } }
+		return {
+			mod("PhysicalEnergyShieldBypass", "BASE", num, unpack(tags)),
+			mod("LightningEnergyShieldBypass", "BASE", num, unpack(tags)),
+			mod("ColdEnergyShieldBypass", "BASE", num, unpack(tags)),
+			mod("FireEnergyShieldBypass", "BASE", num, unpack(tags)),
+			mod("ChaosEnergyShieldBypass", "BASE", num, unpack(tags)),
+		}
+	end,
 	["auras from your skills do not affect allies"] = { flag("SelfAuraSkillsCannotAffectAllies") },
 	["auras from your skills have (%d+)%% more effect on you"] = function(num) return { mod("SkillAuraEffectOnSelf", "MORE", num) } end,
 	["auras from your skills have (%d+)%% increased effect on you"] = function(num) return { mod("SkillAuraEffectOnSelf", "INC", num) } end,
@@ -4330,6 +4342,7 @@ local specialModList = {
 	["gain deflection rating equal to (%d+)%% of evasion rating"] = function(num) return { mod("EvasionGainAsDeflection", "BASE", num) } end,
 	["gain deflection rating equal to (%d+)%% of armour"] = function(num) return { mod("ArmourGainAsDeflection", "BASE", num) } end,
 	["prevent %+(%d+)%% of damage from deflected hits"] = function(num) return { mod("DeflectEffect", "BASE", num) } end,
+	["prevent %+(%d+)%% of damage from deflected critical hits"] = function(num) return { mod("DeflectEffectVsCrits", "BASE", num) } end,
 	["chance to deflect is lucky"] = { flag("DeflectIsLucky") },
 	["chance to deflect is lucky while on low life"] = { flag("DeflectIsLucky", { type = "Condition", var = "LowLife" }), },
 	["y?o?u?r? ?chance to suppress spell damage is lucky"] = { flag("SpellSuppressionChanceIsLucky") },

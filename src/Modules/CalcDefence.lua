@@ -1461,6 +1461,10 @@ function calcs.defence(env, actor)
 		if modDB:Flag(nil, "CannotHaveES") then
 			output.EnergyShield = 0
 		end
+		-- Missing Energy Shield, from the current Energy Shield percentage on the Configuration tab
+		if modDB:Flag(nil, "Condition:UseCurrentEnergyShield") then
+			output.MissingEnergyShield = m_floor(output.EnergyShield * (1 - m_max(m_min(modDB:GetMultiplier("CurrentEnergyShield"), 100), 0) / 100))
+		end
 
 		output.Armour = m_max(round(output.Armour), 0)
 		output.ArmourDefense = (modDB:Max(nil, "ArmourDefense") or 0) / 100
@@ -2252,6 +2256,19 @@ function calcs.buildDefenceEstimations(env, actor)
 			enemyCritChance = enemyCritChance / 100 * enemyCritChance
 		end
 		output["EnemyCritChance"] = enemyCritChance
+		-- Prevent +X% of Damage from Deflected Critical Hits (Brush Off): averaged over the enemy Hits that are Critical Hits
+		local deflectEffectVsCrits = modDB:Sum("BASE", nil, "DeflectEffectVsCrits")
+		if deflectEffectVsCrits ~= 0 then
+			local baseDeflectEffect = output.DeflectEffect
+			output.DeflectEffect = m_min(m_max(baseDeflectEffect + deflectEffectVsCrits * enemyCritChance / 100, 0), 100)
+			if breakdown then
+				breakdown.DeflectEffect = {
+					s_format("%d%% ^8(against all Hits)", baseDeflectEffect),
+					s_format("+ %d%% x %.1f%% ^8(against Critical Hits, x enemy critical hit chance)", deflectEffectVsCrits, enemyCritChance),
+					s_format("= %.1f%% ^8(average)", output.DeflectEffect),
+				}
+			end
+		end
 		-- Defend with more Armour against only some enemy Hits (Blade Catcher, Projectile Bulwark, Impenetrable Shell)
 		-- Each applies to a share of Hits; the Armour calculation mode decides how a share below 100% counts, as for "chance to Defend with X% of Armour"
 		output.EnemyHitArmourDefense = output.ArmourDefense
